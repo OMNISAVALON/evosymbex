@@ -254,6 +254,71 @@ class TestEvosymbexStandalone(unittest.TestCase):
             elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
                 self.assertNotIn(node.module.split(".")[0], {"core", "evolution", "config"})
 
+    def test_07_subtractive_simplification_ablation_and_gated_output(self) -> None:
+        # Adaptive output gate suppresses extreme attention-sink spike
+        spike = [0.4, 0.5, 0.35, 42.0, 0.45, 0.52, 0.38, 0.49, 0.41, 0.46, 0.55, 0.33]
+        g = Ternary5TritTMAC.gated_output_suppress_sinks(spike, sink_threshold_sigma=2.5)
+        self.assertGreater(g["sink_suppression_pct"], 50.0)
+        self.assertGreaterEqual(g["sinks_damped_count"], 1)
+        self.assertEqual(len(g["agls_432_seal"]), 64)
+
+        with tempfile.TemporaryDirectory() as tmpd:
+            root = Path(tmpd)
+            repo = root / "repo"
+            repo.mkdir()
+            target = repo / "cfg.txt"
+            target.write_text("KEEP\n" + ("PAD_" * 16) + "\n", encoding="utf-8")
+            loop = EvosymbexLoop(repo, state_dir=root / "state")
+
+            def measure(rp: Path) -> dict[str, float]:
+                t = (rp / "cfg.txt").read_text(encoding="utf-8")
+                return {"size_bytes": float(len(t)), "inv_pct": 100.0 if "KEEP" in t else 0.0}
+
+            simp = loop.run_subtractive_simplification_pass(
+                [
+                    EvolutionProposal("s", "Half", "trim", "", {"cfg.txt": "KEEP\n" + ("PAD_" * 5) + "\n"}, invariant_floors={"inv_pct": 100.0}),
+                    EvolutionProposal("s", "Min", "min", "", {"cfg.txt": "KEEP\n"}, invariant_floors={"inv_pct": 100.0}),
+                    EvolutionProposal("s", "TooFar", "break", "", {"cfg.txt": "GONE\n"}, invariant_floors={"inv_pct": 100.0}),
+                ],
+                measure_fn=measure,
+            )
+            self.assertEqual(simp["verdict"], "MINIMAL_WORKING_BOUNDARY_FOUND")
+            self.assertEqual(simp["steps_retained"], 2)
+            self.assertEqual(simp["failed_boundary_step_index"], 2)
+            self.assertEqual(target.read_text(encoding="utf-8"), "KEEP\n")
+
+            ab = loop.run_ablation_matrix(
+                [
+                    EvolutionProposal("a", "Good", "ok", "", {"cfg.txt": "KEEP\n"}, invariant_floors={"inv_pct": 100.0}),
+                    EvolutionProposal("a", "Dead", "bad", "", {"cfg.txt": "GONE\n"}, invariant_floors={"inv_pct": 100.0}),
+                ],
+                measure_fn=measure,
+            )
+            self.assertEqual(ab["verdict"], "ABLATION_MATRIX_VERIFIED")
+            self.assertTrue(ab["zero_residual_disk_mutation"])
+            self.assertIn("Dead", ab["dead_weight_components"])
+            self.assertEqual(target.read_text(encoding="utf-8"), "KEEP\n")
+
+    def test_08_docs_and_dual_theme_assets_integrity(self) -> None:
+        readme = (PKG_DIR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("pip install evosymbex", readme)
+        self.assertNotIn("pip install ./releases/evosymbex", readme)
+        self.assertIn("10.5281/zenodo.25447573", readme)
+        pyproject = (PKG_DIR / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn(f'version = "{evosymbex.__version__}"', pyproject)
+        assets = PKG_DIR / "assets"
+        for name in (
+            "evosymbex_logo_dark.jpg",
+            "evosymbex_logo_light.jpg",
+            "evosymbex_hero_dark.jpg",
+            "evosymbex_hero_light.jpg",
+            "evosymbex_telemetry_dark.svg",
+            "evosymbex_telemetry_light.svg",
+            "evosymbex_emblem_2d_patch.jpg",
+        ):
+            p = assets / name
+            self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing asset: {p}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
