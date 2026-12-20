@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "dry_run": false,
+  "already_published": false,
+  "provider": "zenodo",
+  "bundle": "evosymbex",
+  "version": "1.0.0",
+  "deposition_id": 25447573,
+  "doi": "10.5281/zenodo.25447573",
+  "conceptdoi": "10.5281/zenodo.25447572",
+  "record_url": "https://zenodo.org/record/25447573",
+  "doi_url": "https://doi.org/10.5281/zenodo.25447573",
+  "badge_url": "https://zenodo.org/badge/doi/10.5281%2Fzenodo.25447573.svg",
+  "files_uploaded": [
+    "OMNISAVALON-evosymbex-v1.0.0.zip",
+    "README.md",
+    "CITATION.cff",
+    "SECURITY.md",
+    "NOTICE"
+  ],
+  "published_utc": "2026-12-20T10:31:24.187130+00:00",
+  "elapsed_ms": 5042.2498
+}
