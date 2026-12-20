@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evosymbex"
-version = "1.0.0"
+version = "1.1.0"
 description = "Zero-dependency verifiable symbiotic evolution loop for any AI model or codebase: clean-membrane organelles, Pareto selection with genome streamlining tie-breaks, Git-free instant rollback, anti-amnesia dead-end memory, multi-model competitive rounds, and built-in 5-trit T-MAC benchmark."
 readme = "README.md"
 license = {text = "Apache-2.0"}
@@ -46,7 +46,9 @@ esx = "evosymbex:main"
 
 [project.urls]
 Homepage = "https://github.com/OMNISAVALON/evosymbex"
+Documentation = "https://github.com/OMNISAVALON/evosymbex#readme"
 Repository = "https://github.com/OMNISAVALON/evosymbex"
+Archive = "https://doi.org/10.5281/zenodo.25447573"
 Issues = "https://github.com/OMNISAVALON/evosymbex/issues"
 
 [tool.setuptools]
