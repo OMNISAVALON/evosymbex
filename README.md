@@ -80,10 +80,14 @@ python3 -B evosymbex.py --version
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_a100_llm_proof.ipynb)
 
-Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`v1.2.0`, 3-tier metric governance + `AdaptiveRecipeSynthesizer`)** on the frozen **48-task hard suite** (`benchmarks/llm_holdout_suite.jsonl`: `24` `train_pool` + `24` `holdout_eval` covering pure Python AST invariants, strict/nested JSON schema, and RU/UA/CS/EN anti-forgetting retention). Switch tracks in one line:
+Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`v1.2.0`, 3-tier metric governance + `AdaptiveRecipeSynthesizer` + single-host `rslora` with exact LoRA weight rollback & batched KV-cache eval)** across two frozen **48-task suites** (`24` `train_pool` + `24` `holdout_eval`, RU/UA/CS/EN):
+- `benchmarks/llm_holdout_suite.jsonl` — default suite for compact `2B` models (`BITNET_1_58_2B`, `QWEN3_5_2B`).
+- `benchmarks/llm_flagship_hard_suite.jsonl` — flagship-hard suite auto-selected for `QWEN4_35B_A3B` (stack VM, CRC3 trits, HLC, 3-tier Pareto, Kahn DAG waves, nested JSON transforms).
 
-- **`TRACK = "QWEN4_35B_A3B"`** — **Step A default (`A100`)**: `unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit` (`Apache-2.0`, MoE ~35B / ~3.8B active + ~20.5B Engram PLE, 1M context).
-- **`TRACK = "BITNET_1_58_2B"`** — **Step B**: `microsoft/bitnet-b1.58-2B-4T-bf16` (`MIT`, native 1.58-bit ternary master weights) for laptop/phone deployment.
+Switch tracks in one line:
+
+- **`TRACK = "BITNET_1_58_2B"`** — **Step B default (`L4`)**: `microsoft/bitnet-b1.58-2B-4T-bf16` (`MIT`, native 1.58-bit ternary master weights) for laptop/phone deployment.
+- **`TRACK = "QWEN4_35B_A3B"`** — **Step A Flagship Hard (`A100`)**: `unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit` (`Apache-2.0`, MoE ~35B / ~3.8B active + ~20.5B Engram PLE, 1M context).
 - **`TRACK = "QWEN3_5_2B"`** — Compact crystal `Qwen/Qwen3.5-2B` (`Apache-2.0`, hybrid Gated DeltaNet, 262K context, 201 languages).
 
 ---
