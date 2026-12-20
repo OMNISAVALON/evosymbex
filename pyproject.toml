@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evosymbex"
+version = "1.0.0"
+description = "Zero-dependency verifiable symbiotic evolution loop for any AI model or codebase: clean-membrane organelles, Pareto selection with genome streamlining tie-breaks, Git-free instant rollback, anti-amnesia dead-end memory, multi-model competitive rounds, and built-in 5-trit T-MAC benchmark."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Ihor Dietochevskyi (OMNISAVALON)"},
+]
+keywords = [
+  "symbiotic-evolution",
+  "ai-agents",
+  "multi-model",
+  "pareto-selection",
+  "rollback",
+  "verification",
+  "t-mac",
+  "ternary",
+  "zero-dependency",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.scripts]
+evosymbex = "evosymbex:main"
+esx = "evosymbex:main"
+
+[project.urls]
+Homepage = "https://github.com/OMNISAVALON/evosymbex"
+Repository = "https://github.com/OMNISAVALON/evosymbex"
+Issues = "https://github.com/OMNISAVALON/evosymbex/issues"
+
+[tool.setuptools]
+py-modules = ["evosymbex"]
