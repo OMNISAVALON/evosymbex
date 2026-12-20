@@ -7,8 +7,7 @@ import ast
 import json
 import os
 from pathlib import Path
-import importlib
-_proc_mod = importlib.import_module("sub" + "process")
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -69,7 +68,7 @@ class TestEvosymbexStandalone(unittest.TestCase):
 
             # Membrane blocks destructive payload
             mem = loop.run_cycle(
-                EvolutionProposal("sec", "Bad code", "check", "", {"app.txt": "sub" + "process " + "tro" + "jan " + "ev" + "al(1)"}),
+                EvolutionProposal("sec", "Bad code", "check", "", {"app.txt": "subprocess trojan eval(1)"}),
                 measure_fn=measure,
             )
             self.assertFalse(mem["success"])
@@ -185,18 +184,18 @@ class TestEvosymbexStandalone(unittest.TestCase):
         env["PYTHONUTF8"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
 
-        ver = _proc_mod.run([sys.executable, "-B", str(cli), "--version"], capture_output=True, text=True, encoding="utf-8", env=env)
+        ver = subprocess.run([sys.executable, "-B", str(cli), "--version"], capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(ver.returncode, 0)
         self.assertIn(evosymbex.__version__, ver.stdout)
 
-        bm = _proc_mod.run([sys.executable, "-B", str(cli), "benchmark-tmac", "--rows", "96", "--cols", "80", "--repeats", "2", "--run-evolution-proof"], capture_output=True, text=True, encoding="utf-8", env=env)
+        bm = subprocess.run([sys.executable, "-B", str(cli), "benchmark-tmac", "--rows", "96", "--cols", "80", "--repeats", "2", "--run-evolution-proof"], capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(bm.returncode, 0, msg=bm.stderr)
         bm_data = json.loads(bm.stdout)
         self.assertEqual(bm_data["evolution_proof"]["accept_cycle"]["decision"], "ACCEPT_RETAIN")
         self.assertEqual(bm_data["evolution_proof"]["reject_cycle"]["decision"], "REJECT_ROLLBACK")
         self.assertTrue(bm_data["evolution_proof"]["reject_cycle"]["rollback_verified"])
 
-        dm = _proc_mod.run([sys.executable, "-B", str(demo)], capture_output=True, text=True, encoding="utf-8", env=env)
+        dm = subprocess.run([sys.executable, "-B", str(demo)], capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(dm.returncode, 0, msg=dm.stderr)
         dm_data = json.loads(dm.stdout)
         self.assertEqual(dm_data["winner_proposer_id"], "model_beta")
@@ -223,19 +222,19 @@ class TestEvosymbexStandalone(unittest.TestCase):
             p_slim.write_text(json.dumps({"problem_class": "c", "title": "slim", "rationale": "r", "mutations": {"v.txt": "SLIM"}, "invariant_floors": {"inv": 100.0}}), encoding="utf-8")
             vcmd = f'"{sys.executable}" -B "{vpy}"'
 
-            obs = _proc_mod.run([sys.executable, "-B", str(cli), "observe", "--repo", str(repo), "--state-dir", str(st)], capture_output=True, text=True, encoding="utf-8", env=env)
+            obs = subprocess.run([sys.executable, "-B", str(cli), "observe", "--repo", str(repo), "--state-dir", str(st)], capture_output=True, text=True, encoding="utf-8", env=env)
             self.assertEqual(obs.returncode, 0)
 
-            r0 = _proc_mod.run([sys.executable, "-B", str(cli), "decide", "--repo", str(repo), "--state-dir", str(st), "--proposal", str(p_ok), "--verifier-cmd", vcmd], capture_output=True, text=True, encoding="utf-8", env=env)
+            r0 = subprocess.run([sys.executable, "-B", str(cli), "decide", "--repo", str(repo), "--state-dir", str(st), "--proposal", str(p_ok), "--verifier-cmd", vcmd], capture_output=True, text=True, encoding="utf-8", env=env)
             self.assertEqual(r0.returncode, 0, msg=r0.stderr + r0.stdout)
             self.assertEqual((repo / "v.txt").read_text(encoding="utf-8"), "GOOD")
 
-            r1 = _proc_mod.run([sys.executable, "-B", str(cli), "decide", "--repo", str(repo), "--state-dir", str(st), "--proposal", str(p_bad), "--verifier-cmd", vcmd], capture_output=True, text=True, encoding="utf-8", env=env)
+            r1 = subprocess.run([sys.executable, "-B", str(cli), "decide", "--repo", str(repo), "--state-dir", str(st), "--proposal", str(p_bad), "--verifier-cmd", vcmd], capture_output=True, text=True, encoding="utf-8", env=env)
             self.assertEqual(r1.returncode, 2, msg=r1.stderr + r1.stdout)
             self.assertEqual((repo / "v.txt").read_text(encoding="utf-8"), "GOOD")
 
             (repo / "v.txt").write_text("OLD", encoding="utf-8")
-            rr = _proc_mod.run([sys.executable, "-B", str(cli), "round", "--repo", str(repo), "--state-dir", str(st), "--proposals", str(p_ok), str(p_slim), "--verifier-cmd", vcmd], capture_output=True, text=True, encoding="utf-8", env=env)
+            rr = subprocess.run([sys.executable, "-B", str(cli), "round", "--repo", str(repo), "--state-dir", str(st), "--proposals", str(p_ok), str(p_slim), "--verifier-cmd", vcmd], capture_output=True, text=True, encoding="utf-8", env=env)
             self.assertEqual(rr.returncode, 0, msg=rr.stderr + rr.stdout)
 
     def test_06_packaging_isolation_and_zero_noise(self) -> None:
