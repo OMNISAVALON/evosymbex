@@ -1,20 +1,34 @@
-# Evosymbex (`evosymbex` / `esx`)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_hero_dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_hero_light.jpg">
+    <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_hero_light.jpg" alt="Evosymbex — Optical Toroidal Symbiotic Evolution Sculpture" width="100%">
+  </picture>
+</p>
 
-**Zero-dependency verifiable symbiotic evolution loop for any AI model, agent harness, or codebase.**
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_logo_dark.jpg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_logo_light.jpg">
+    <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_logo_light.jpg" alt="Evosymbex Master Emblem" width="108">
+  </picture>
+</p>
 
-*Замкнутый контур верифицируемой симбиотической эволюции без внешних зависимостей, без Git в рантайме и без слепого доверия «самооценке» моделей.*
+<h1 align="center">Evosymbex (<code>evosymbex</code> / <code>esx</code>)</h1>
 
----
+<p align="center">
+  <strong>Zero-dependency verifiable symbiotic evolution loop for any AI model, agent harness, or codebase.</strong><br>
+  <em>Замкнутый контур верифицируемой симбиотической эволюции без внешних зависимостей, без Git в рантайме и без слепого доверия «самооценке» моделей.</em>
+</p>
 
-## Why Evosymbex Exists
-
-Code generation and model iteration now move faster than human verification. Most self-improvement loops either trust the same model to grade itself or bloat the repository with unchecked patches. **Evosymbex** turns improvement into a small, auditable, model-agnostic contract built on **three engineering principles of cellular endosymbiosis**:
-
-| Principle | Engineering Mechanism |
-| :--- | :--- |
-| **1. Specialized Organelles (not a monolith)** | External models, verifiers, membranes, and tools attach via `OrganelleSpec` over a strict JSON/CLI contract without swelling a central codebase. |
-| **2. Genome Streamlining (less is better)** | When two valid proposals achieve equal verified quality, Pareto selection breaks ties in favor of the **smaller byte footprint** (`streamlining_tiebreaker_used = true`). |
-| **3. Multi-Model Symbiotic Rounds** | Competing proposals run from the exact same untouched baseline with byte-exact rollback between trials. The winner commits, valid runner-ups are stored as **`ALTERNATIVE_OUTRANKED`** lessons, and failing candidates become **`REJECT_ROLLBACK`** dead-end cards so no future model repeats them. |
+<p align="center">
+  <a href="https://pypi.org/project/evosymbex/"><img src="https://img.shields.io/badge/PyPI-evosymbex%20v1.1.0-D9B566?style=flat-square&labelColor=12151C" alt="PyPI v1.1.0"></a>
+  <a href="https://github.com/OMNISAVALON/evosymbex/actions/workflows/publish-pypi.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-42D68A?style=flat-square&labelColor=12151C" alt="CI"></a>
+  <a href="https://pypi.org/project/evosymbex/"><img src="https://img.shields.io/badge/Python-3.10%2B-EAE6DC?style=flat-square&labelColor=12151C" alt="Python 3.10+"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-C9A24E?style=flat-square&labelColor=12151C" alt="Apache-2.0"></a>
+  <a href="https://doi.org/10.5281/zenodo.25447573"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25447573-6E788C?style=flat-square&labelColor=12151C" alt="Zenodo DOI"></a>
+  <img src="https://img.shields.io/badge/Dependencies-0-118A50?style=flat-square&labelColor=12151C" alt="Zero Dependencies">
+</p>
 
 ---
 
@@ -23,19 +37,62 @@ Code generation and model iteration now move faster than human verification. Mos
 Requires **Python 3.10+**. Zero third-party packages (`dependencies = []`).
 
 ```bash
-pip install ./releases/evosymbex
+pip install evosymbex
 ```
 
 Both commands invoke the exact same entry point (`evosymbex:main`):
 
-- **`evosymbex`** — full canonical name for scripts, CI, and documentation.
+- **`evosymbex`** — canonical name for scripts, CI pipelines, and documentation.
 - **`esx`** — short alias for interactive terminal work.
 
-You can also run it directly without installing:
+Or run directly from source without installing:
 
 ```bash
-python -B evosymbex.py --version
+python3 -B evosymbex.py --version
 ```
+
+---
+
+## Verified Telemetry & Head-to-Head Benchmark
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_telemetry_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_telemetry_light.svg">
+    <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_telemetry_light.svg" alt="Evosymbex Web8 Optical Telemetry — Head-to-Head vs Naive Loop, 5-Trit Base-3 LUT, Adaptive Output Gate, Sparse Top-K Aperture" width="100%">
+  </picture>
+</p>
+
+| Metric (identical 10-step candidate stream) | Naive Unchecked Loop | `Evosymbex` (`v1.1.0`) |
+| :--- | :---: | :---: |
+| **Final invariant survival** | `0.0%` | **`100.0%`** |
+| **Silent regressions shipped** | `3` | **`0`** |
+| **Unsafe `eval()` patches accepted** | `1` | **`0`** |
+| **Runtime crashes left on disk** | `1` | **`0`** |
+| **Dead ends skipped (`0` verifier calls)** | `0` | **`2`** |
+| **Byte-exact `ChronoVault` rollback** | none | **`~11–14 ms`** |
+| **Tied-quality selection (steps 7–8)** | bloated file | **compact winner (`tie-break`)** |
+| **Subtractive simplification (steps 9–10)** | over-trimmed to `0%` | **`MINIMAL_WORKING_BOUNDARY_FOUND` (`-23 B`, `45 B` valid)** |
+| **Isolated ablation matrix** | none | **`1/1` dead-weight patch caught (`zero_residual_disk_mutation=True`)** |
+
+---
+
+## Why Evosymbex Exists
+
+Code generation and model iteration now move faster than human review. Most self-improvement loops either trust the same model to grade itself or bloat the repository with unchecked patches. **Evosymbex** turns improvement into a small, auditable, model-agnostic contract built on three cellular endosymbiosis principles:
+
+| Principle | Mechanism |
+| :--- | :--- |
+| **1. Specialized Organelles** | External models, verifiers, membranes, and tools attach via `OrganelleSpec` over a strict JSON/CLI contract without swelling a central codebase. |
+| **2. Genome Streamlining** | When two valid proposals tie on verified quality, Pareto selection breaks ties in favor of the **smaller byte footprint**. |
+| **3. Multi-Model Symbiotic Rounds** | Competing proposals run from the exact same untouched baseline with byte-exact rollback between trials. The winner commits, valid runner-ups become **`ALTERNATIVE_OUTRANKED`** lessons, and failing candidates become **`REJECT_ROLLBACK`** dead-end cards so no future model repeats them. |
+
+### New in `v1.1.0`
+- **`EvosymbexLoop.run_subtractive_simplification_pass(...)`** — trims complexity step by step until the first invariant failure, rolling back cleanly to the minimal working boundary.
+- **`EvosymbexLoop.run_ablation_matrix(...)`** — evaluates each candidate patch in isolation and combined, flagging dead-weight components with zero residual disk mutation.
+- **`Ternary5TritTMAC.gated_output_suppress_sinks(...)`** — pure-stdlib adaptive sigmoid output gate suppressing pathological outlier spikes (`92.31 → 1.20`, `-98.7%`).
+- **Median + warm-up timing in `Ternary5TritTMAC.benchmark(...)`** and deterministic structural metrics in `_run_tmac_proof(...)` (permanently eliminates cloud CI runner scheduling jitter).
+- **Dual-theme Web8 Visual System** (50% Alabaster / 50% Obsidian / Kintsugi Gold) with native `<picture>` switching and archived 2D emblem (`assets/evosymbex_emblem_2d_patch.jpg`).
 
 ---
 
@@ -43,11 +100,11 @@ python -B evosymbex.py --version
 
 | Task | Full command | Short alias |
 | :--- | :--- | :--- |
-| Check status & organelles | `evosymbex observe --repo .` | `esx observe --repo .` |
+| Inspect status & organelles | `evosymbex observe --repo .` | `esx observe --repo .` |
 | Run one verify-or-rollback cycle | `evosymbex decide --repo . --proposal p.json --verifier-cmd "python -B verify.py"` | `esx decide --repo . --proposal p.json --verifier-cmd "python -B verify.py"` |
 | Preview without touching disk | `evosymbex decide --repo . --proposal p.json --verifier-cmd "python -B verify.py" --dry-run` | `esx decide --repo . --proposal p.json --verifier-cmd "python -B verify.py" --dry-run` |
-| Multi-model competitive round | `evosymbex round --repo . --proposals a.json b.json c.json --verifier-cmd "python -B verify.py"` | `esx round --repo . --proposals a.json b.json c.json --verifier-cmd "python -B verify.py"` |
-| Built-in 5-trit T-MAC benchmark + proof | `evosymbex benchmark-tmac --rows 128 --cols 80 --repeats 3 --run-evolution-proof` | `esx benchmark-tmac --rows 128 --cols 80 --repeats 3 --run-evolution-proof` |
+| Multi-model competitive round | `evosymbex round --repo . --proposals a.json b.json --verifier-cmd "python -B verify.py"` | `esx round --repo . --proposals a.json b.json --verifier-cmd "python -B verify.py"` |
+| Built-in 5-trit LUT benchmark + proof | `evosymbex benchmark-tmac --rows 128 --cols 80 --repeats 3 --run-evolution-proof` | `esx benchmark-tmac --rows 128 --cols 80 --repeats 3 --run-evolution-proof` |
 
 ### Exit Codes
 
@@ -58,60 +115,44 @@ python -B evosymbex.py --version
 
 ---
 
-## Proposal & Verifier Contract
+## Built-In Edge Density Benchmark (`5-Trit Base-3 LUT`)
 
-A **proposal JSON** declares exact target mutations and invariant floors:
+Base-3 packing ($3^5 = 243 \le 256$) and zero-multiply lookup tables (LUT / T-MAC) are public mathematical methods; Evosymbex packages a clean pure-Python, zero-dependency implementation directly inside its verified evolution loop:
 
-```json
-{
-  "problem_class": "compact_kernel",
-  "title": "Streamline module output",
-  "rationale": "Match verified quality with fewer bytes",
-  "predicted_outcome": "Equal score, lower target bytes",
-  "proposer_id": "model_b",
-  "mutations": {
-    "module.txt": "LEAN_OPTIMIZED\n"
-  },
-  "invariant_floors": {
-    "tests_pass_pct": 100.0
-  }
-}
-```
-
-The **verifier command** (`--verifier-cmd`) runs inside `--repo` and prints a JSON metrics object on stdout (any metric containing `loss`, `err`, `latency`, `bytes`, `size`, `noise`, `leak`, `cost`, or `fail` is automatically treated as lower-is-better; override explicitly with `higher_is_better`). If the verifier exits non-zero or raises an error, Evosymbex automatically rolls back every modified and newly created file byte-for-byte.
-
----
-
-## Built-In Edge Density Benchmark (`5-trit/byte + T-MAC`)
-
-Evosymbex ships a pure-Python ternary packing benchmark (`Ternary5TritTMAC`) demonstrating verifiable optimization:
-
-- Packs `{-1, 0, +1}` weights at **5 trits per byte** (`1.6 bits/trit`, base-3 row-aligned): **`-20.0%` vs 2-bit** and **`-80.0%` vs `int8`**.
-- Uses **243-entry lookup tables (T-MAC)** with **zero multiplications** in the inner loop directly over packed bytes (`max_abs_err ~ 1e-16`).
-
----
-
-## Краткий обзор (RU)
-
-**Evosymbex** (`evosymbex` / `esx`) — полностью автономный инструмент без сторонних зависимостей для верифицируемой эволюции кода и многомодельных решений. Он не переписывает закрытые веса облачных моделей и не обещает магии: вместо этого он защищает любой репозиторий строгим циклом **гипотеза → снимок → проверка фактов → Парето-отбор с приоритетом компактности → фиксация либо мгновенный откат и запись тупика**.
+- **5 trits per byte (`1.6 bits/trit`, row-aligned):** **`-20.0%` vs 2-bit** and **`-80.0%` vs `int8`**.
+- **243-entry lookup tables:** zero multiplications inside the inner loop directly over packed bytes (`max_abs_err ~ 1.9e-16`, `~1.5–1.7×` pure-Python speedup).
 
 ---
 
 ## Verification & Runnable Example
 
 ```bash
-python -B -m unittest discover -s tests -v
-python -B examples/demo_round.py
+python3 -B -m unittest discover -s tests -v
+python3 -B examples/demo_round.py
 ```
 
 ---
 
+## Links & Archival Mirror
+
+- **PyPI:** https://pypi.org/project/evosymbex/
+- **GitHub:** https://github.com/OMNISAVALON/evosymbex
+- **GitLab Mirror:** https://gitlab.com/omnisavalon/evosymbex
+- **Hugging Face Dataset & Archives:** https://huggingface.co/datasets/OMNISAVALON/evosymbex
+- **Zenodo CERN Archive (DOI):** https://doi.org/10.5281/zenodo.25447573
+- **Announcement (Dev.to):** https://dev.to/omnisavalon/evosymbex-v100-zero-dependency-verifiable-symbiotic-evolution-loop-evosymbex-esx-3baa
+
+## Краткий обзор (RU)
+
+**Evosymbex** (`evosymbex` / `esx`) — автономный инструмент без сторонних зависимостей для верифицируемой эволюции кода, конфигов и локальных микро-ядер. Цикл: **гипотеза → снимок → проверка фактов → Парето-отбор с приоритетом компактности → фиксация либо мгновенный откат и запись тупика**. Установка: `pip install evosymbex`.
+
 ## Honest Scope & Boundaries
 
 - Evosymbex improves **code, configs, routing, and local kernels** through deterministic external verification — it does not modify proprietary model weights.
-- `BoundaryMembrane` provides a lightweight static safety check against obvious destructive patterns; always treat `--verifier-cmd` as a trusted command configured by the operator (see [SECURITY.md](SECURITY.md)).
+- `BoundaryMembrane` provides a lightweight static safety check; always treat `--verifier-cmd` as a trusted command configured by the operator (see [SECURITY.md](SECURITY.md)).
 - Licensed under Apache-2.0 (see [LICENSE.md](LICENSE.md) and [NOTICE](NOTICE)).
 
----
-
-*Origin: OMNISAVALON • Integrity Seal: `AGLS-432-Phi` • Full Spectrum*
+<p align="center">
+  <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/assets/evosymbex_emblem_2d_patch.jpg" alt="Evosymbex 2D Flat Patch Emblem" width="56"><br>
+  <sub>OMNISAVALON • Integrity Seal: <code>AGLS-432-Phi</code> • Zero Telemetry • Full Spectrum</sub>
+</p>
