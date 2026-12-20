@@ -1,0 +1,45 @@
+{
+  "title": "Evosymbex: Zero-Dependency Verifiable Symbiotic Evolution Loop for AI Models & Codebases (v1.0.0)",
+  "upload_type": "software",
+  "publication_date": "2026-12-20",
+  "version": "1.0.0",
+  "license": "apache-2.0",
+  "creators": [
+    {
+      "name": "Dietochevskyi, Ihor",
+      "affiliation": "OMNISAVALON (Prague, Czech Republic)"
+    }
+  ],
+  "description": "Zero-dependency verifiable symbiotic evolution loop (dual CLI: evosymbex / esx) implementing clean-membrane organelle registration, Pareto selection with genome streamlining tie-breaks, Git-free instant byte-exact rollback (ChronoVault), persistent anti-amnesia dead-end memory, multi-model competitive rounds, AGLS-432-Phi harmonic integrity seals, and a built-in 5-trit (1.6 bit/trit) T-MAC LUT benchmark.",
+  "access_right": "open",
+  "keywords": [
+    "symbiotic-evolution",
+    "ai-agents",
+    "multi-model",
+    "pareto-selection",
+    "rollback",
+    "verification",
+    "t-mac",
+    "ternary",
+    "zero-dependency",
+    "OMNISAVALON",
+    "Apache-2.0"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/OMNISAVALON/evosymbex/releases/tag/v1.0.0",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://pypi.org/project/evosymbex/1.0.0/",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://gitlab.com/omnisavalon/evosymbex",
+      "relation": "isIdenticalTo",
+      "resource_type": "software"
+    }
+  ]
+}
