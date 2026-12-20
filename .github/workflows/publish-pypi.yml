@@ -1,0 +1,70 @@
+name: CI and Publish Evosymbex to PyPI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test, verify dual CLI, and build sdist/wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run standalone unit tests
+        run: python3 -B -m unittest discover -s tests -v
+
+      - name: Run example round and T-MAC benchmark
+        run: |
+          python3 -B examples/demo_round.py
+          python3 -B evosymbex.py benchmark-tmac --rows 32 --cols 80
+
+      - name: Install build frontend
+        run: python3 -m pip install --upgrade build
+
+      - name: Build distribution archives
+        run: python3 -m build
+
+      - name: Verify dual CLI installation from built wheel
+        run: |
+          python3 -m pip install dist/*.whl
+          evosymbex --version
+          esx --version
+
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: evosymbex-dist
+          path: dist/
+
+  pypi-publish:
+    name: Publish package to PyPI via Trusted Publishing
+    needs: test-and-build
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/evosymbex
+    permissions:
+      id-token: write
+    steps:
+      - name: Download dist artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: evosymbex-dist
+          path: dist/
+
+      - name: Publish via OIDC Trusted Publisher
+        uses: pypa/gh-action-pypi-publish@release/v1
