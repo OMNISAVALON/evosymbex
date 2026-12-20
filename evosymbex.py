@@ -33,7 +33,7 @@ import uuid
 import zlib
 
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 SCHEMA_ID = "evosymbex.loop.v1"
 ORIGIN_TAG = "OMNISAVALON"
 
@@ -166,6 +166,8 @@ class EvolutionProposal:
     verifier_id: str = "deterministic_verifier"
     higher_is_better: Optional[Dict[str, bool]] = None
     invariant_floors: Optional[Dict[str, float]] = None
+    primary_metrics: Optional[Sequence[str]] = None
+    invariant_ceilings: Optional[Dict[str, float]] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -631,6 +633,119 @@ class Ternary5TritTMAC:
         return out
 
 
+class AdaptiveRecipeSynthesizer:
+    """Zero-dependency failure-driven active curriculum & hyperparameter evolver."""
+
+    @staticmethod
+    def diagnose_failures(eval_details: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+        """Aggregates per-category pass/fail rates, worst category, and invariant signals."""
+        by_cat: Dict[str, Dict[str, int]] = {}
+        invariant_failures = 0
+        for row in eval_details or ():
+            if not isinstance(row, dict):
+                continue
+            cat = str(row.get("cat") or row.get("category") or "unknown").strip()
+            slot = by_cat.setdefault(cat, {"total": 0, "passed": 0, "failed": 0})
+            slot["total"] += 1
+            if bool(row.get("pass")):
+                slot["passed"] += 1
+            else:
+                slot["failed"] += 1
+            if "inv_ok" in row and not bool(row.get("inv_ok")):
+                invariant_failures += 1
+
+        fail_rates: Dict[str, float] = {}
+        for cat, counts in by_cat.items():
+            fail_rates[cat] = round(counts["failed"] / max(1, counts["total"]), 4)
+        worst_cat = max(
+            fail_rates.items(),
+            key=lambda kv: (kv[1], by_cat[kv[0]]["failed"], kv[0]),
+        )[0] if fail_rates else ""
+        if worst_cat and fail_rates.get(worst_cat, 0.0) <= 0.0:
+            worst_cat = ""
+        retention_fail_rate = fail_rates.get("general_retention", 0.0)
+        return {
+            "categories": by_cat,
+            "fail_rates": fail_rates,
+            "worst_category": worst_cat,
+            "invariant_failures": invariant_failures,
+            "retention_risk": retention_fail_rate > 0.0,
+        }
+
+    @staticmethod
+    def synthesize_next_recipe(
+        current_recipe: Dict[str, Any],
+        diagnosis: Dict[str, Any],
+        ledger: Optional["EvosymbexLedger"],
+        problem_class: str,
+        round_index: int,
+        *,
+        min_replay_ratio: float = 0.30,
+    ) -> Dict[str, Any]:
+        """Synthesizes an adaptive curriculum & hyperparameter recipe while dodging known dead ends."""
+        base_lr = float(current_recipe.get("lr", 1.5e-4))
+        base_r = int(current_recipe.get("r", 16))
+        base_steps = int(current_recipe.get("steps", 20))
+        worst = str(diagnosis.get("worst_category") or "")
+        inv_fail = int(diagnosis.get("invariant_failures", 0))
+        ret_risk = bool(diagnosis.get("retention_risk", False))
+        last_rejected = bool(diagnosis.get("last_rejected", False))
+        last_verifier_error = bool(diagnosis.get("last_verifier_error", False))
+
+        lr = base_lr
+        r = base_r
+        steps = base_steps
+        replay_ratio = max(0.30, float(min_replay_ratio))
+        reasons: List[str] = []
+
+        if inv_fail > 0 or ret_risk or last_verifier_error:
+            lr = max(2.0e-5, round(base_lr * 0.5, 7))
+            replay_ratio = max(replay_ratio, 0.45)
+            r = max(8, base_r)
+            steps = max(12, min(base_steps, 20))
+            reasons.append("halved LR and raised replay anchor to >=45% for stability/anti-forgetting")
+        elif last_rejected:
+            lr = max(2.5e-5, round(base_lr * 0.72, 7))
+            r = 8 if base_r >= 16 else 16
+            steps = min(40, max(16, base_steps + 5))
+            reasons.append("shifted rank and damped LR after rollback")
+        elif worst:
+            lr = round(min(4.0e-4, base_lr * (1.15 if round_index % 2 == 1 else 0.85)), 7)
+            r = 16 if worst == "code_invariant" else 8
+            steps = min(40, max(18, base_steps + 5))
+            reasons.append(f"targeted weak category '{worst}' with >= {int(replay_ratio * 100)}% replay")
+        else:
+            lr = max(2.0e-5, round(base_lr * 0.65, 7))
+            r = 8
+            steps = max(12, base_steps - 4)
+            reasons.append("streamlining pass on plateau (narrow rank + shorter steps)")
+
+        focus_cat = worst or "balanced"
+        # Perturb deterministically if identical recipe fingerprint sits in dead-end ledger
+        for attempt in range(4):
+            cand = {
+                "round": int(round_index),
+                "title": f"Adaptive R{round_index}: focus={focus_cat}, r={r}, lr={lr}",
+                "lr": lr,
+                "r": r,
+                "steps": steps,
+                "focus_category": focus_cat,
+                "replay_ratio": round(replay_ratio, 2),
+                "mix": f"adaptive:{focus_cat}:rp{int(round(replay_ratio * 100))}",
+                "rationale": "; ".join(reasons) if reasons else "adaptive progression",
+            }
+            fp_src = {k: cand[k] for k in ("lr", "r", "steps", "mix")}
+            fp = agls_432_phi_hex(_canonical_json({"problem_class": problem_class.strip(), "recipe": fp_src}).encode("utf-8"))
+            if ledger is None or ledger.find_dead_end(problem_class, fp) is None:
+                cand["recipe_fingerprint"] = fp
+                return cand
+            lr = max(1.5e-5, round(lr * (0.7 if attempt % 2 == 0 else 1.25), 7))
+            steps = max(10, steps + (4 if attempt % 2 == 0 else -3))
+            reasons.append("avoided known dead-end fingerprint")
+        cand["recipe_fingerprint"] = fp
+        return cand
+
+
 class EvosymbexLoop:
     """Standalone verifiable symbiotic evolution orchestrator."""
 
@@ -647,6 +762,7 @@ class EvosymbexLoop:
             OrganelleSpec("pareto_ledger", "memory", "evosymbex.EvosymbexLedger", "Dead-end anti-amnesia & outranked lessons"),
             OrganelleSpec("agls_432_seal", "seal", "evosymbex.agls_432_phi_hex", "256-bit deterministic integrity seal"),
             OrganelleSpec("tmac_5trit", "compression", "evosymbex.Ternary5TritTMAC", "1.6 bit/trit packing & zero-multiply LUT"),
+            OrganelleSpec("adaptive_curriculum", "proposer", "evosymbex.AdaptiveRecipeSynthesizer", "Failure-driven active curriculum with >=30% anti-forgetting replay"),
         ):
             self._organelles[spec.organelle_id] = spec
 
@@ -730,14 +846,24 @@ class EvosymbexLoop:
         *,
         higher_is_better: Optional[Dict[str, bool]] = None,
         invariant_floors: Optional[Dict[str, float]] = None,
+        primary_metrics: Optional[Sequence[str]] = None,
+        invariant_ceilings: Optional[Dict[str, float]] = None,
     ) -> Dict[str, Any]:
         hib = higher_is_better or {}
         floors = invariant_floors or {}
+        ceilings = invariant_ceilings or {}
         violations = [
             f"{k}: {float(observed.get(k, -1e9))} < {float(fl)}"
             for k, fl in floors.items()
             if float(observed.get(k, -1e9)) < float(fl)
         ]
+        ceiling_violations = [
+            f"{k}: {float(observed.get(k, 1e9))} > {float(cl)}"
+            for k, cl in ceilings.items()
+            if float(observed.get(k, 1e9)) > float(cl)
+        ]
+        all_violations = violations + ceiling_violations
+
         improved: List[str] = []
         regressed: List[str] = []
         score = 0.0
@@ -754,13 +880,65 @@ class EvosymbexLoop:
                 score += abs(o - b) / max(1e-9, abs(b))
             else:
                 regressed.append(k)
-        eligible = (not violations) and (len(improved) >= 1) and (len(regressed) == 0)
+
+        primary_improved: List[str] = []
+        primary_regressed: List[str] = []
+        secondary_improved: List[str] = []
+        secondary_tradeoffs: List[str] = []
+        decision_reason = ""
+
+        if primary_metrics is None:
+            eligible = (not all_violations) and (len(improved) >= 1) and (len(regressed) == 0)
+            decision_reason = (
+                "STRICT_PARETO_ACCEPTED" if eligible else (
+                    f"INVARIANT_VIOLATION:{len(all_violations)}" if all_violations else (
+                        f"REGRESSED:{regressed}" if regressed else "NO_IMPROVEMENT"
+                    )
+                )
+            )
+        else:
+            primary_set = {str(m) for m in primary_metrics}
+            primary_improved = [k for k in improved if k in primary_set]
+            primary_regressed = [k for k in regressed if k in primary_set]
+            secondary_improved = [k for k in improved if k not in primary_set]
+            secondary_tradeoffs = [k for k in regressed if k not in primary_set]
+            if all_violations:
+                eligible = False
+                decision_reason = f"INVARIANT_OR_CEILING_VIOLATION:{len(all_violations)}"
+            elif primary_regressed:
+                eligible = False
+                decision_reason = f"PRIMARY_REGRESSED:{primary_regressed}"
+            elif primary_improved:
+                eligible = True
+                decision_reason = (
+                    f"PRIMARY_IMPROVED_WITH_BUDGETED_TRADEOFF:{secondary_tradeoffs}"
+                    if secondary_tradeoffs
+                    else "PRIMARY_IMPROVED_CLEAN"
+                )
+            elif secondary_improved and not secondary_tradeoffs:
+                eligible = True
+                decision_reason = f"STREAMLINING_TIE_BREAK:{secondary_improved}"
+            else:
+                eligible = False
+                decision_reason = (
+                    f"PRIMARY_TIE_SECONDARY_REGRESSED:{secondary_tradeoffs}"
+                    if secondary_tradeoffs
+                    else "NO_IMPROVEMENT"
+                )
+
         compact_imp = [k for k in improved if any(tok in k.lower() for tok in _COMPACT_TOKENS)]
         return {
             "eligible": eligible,
             "improved_metrics": improved,
             "regressed_metrics": regressed,
-            "invariant_violations": violations,
+            "invariant_violations": all_violations,
+            "floor_violations": violations,
+            "ceiling_violations": ceiling_violations,
+            "primary_improved": primary_improved,
+            "primary_regressed": primary_regressed,
+            "secondary_improved": secondary_improved,
+            "secondary_tradeoffs": secondary_tradeoffs,
+            "decision_reason": decision_reason,
             "streamlining_improved_metrics": compact_imp,
             "improvement_score": round(score, 6),
         }
@@ -840,6 +1018,8 @@ class EvosymbexLoop:
             observed,
             higher_is_better=proposal.higher_is_better,
             invariant_floors=eff_floors,
+            primary_metrics=proposal.primary_metrics,
+            invariant_ceilings=proposal.invariant_ceilings,
         )
         decision = "ACCEPT_RETAIN" if ev["eligible"] else "REJECT_ROLLBACK"
         rb_exec = False
@@ -896,6 +1076,12 @@ class EvosymbexLoop:
             "improved_metrics": ev["improved_metrics"],
             "regressed_metrics": ev["regressed_metrics"],
             "invariant_violations": ev["invariant_violations"],
+            "ceiling_violations": ev["ceiling_violations"],
+            "primary_improved": ev["primary_improved"],
+            "primary_regressed": ev["primary_regressed"],
+            "secondary_improved": ev["secondary_improved"],
+            "secondary_tradeoffs": ev["secondary_tradeoffs"],
+            "decision_reason": ev["decision_reason"],
             "baseline_target_bytes": base_bytes,
             "observed_target_bytes": obs_bytes,
             "streamlining_delta_bytes": delta_bytes,

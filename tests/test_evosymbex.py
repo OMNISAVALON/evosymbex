@@ -132,9 +132,9 @@ class TestEvosymbexStandalone(unittest.TestCase):
             target.write_text("BASE\n", encoding="utf-8")
 
             loop = EvosymbexLoop(repo, state_dir=root / "state")
-            self.assertEqual(len(loop.list_organelles()), 5)
-            loop.register_organelle(OrganelleSpec("custom_verifier", "verifier", "ext.py", "Custom check"))
             self.assertEqual(len(loop.list_organelles()), 6)
+            loop.register_organelle(OrganelleSpec("custom_verifier", "verifier", "ext.py", "Custom check"))
+            self.assertEqual(len(loop.list_organelles()), 7)
 
             def measure(rp: Path) -> dict[str, float]:
                 t = (rp / "engine.txt").read_text(encoding="utf-8")
@@ -318,6 +318,74 @@ class TestEvosymbexStandalone(unittest.TestCase):
         ):
             p = assets / name
             self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing asset: {p}")
+
+    def test_09_v12_three_tier_governance_and_adaptive_synthesizer(self) -> None:
+        from evosymbex import AdaptiveRecipeSynthesizer
+
+        self.assertEqual(evosymbex.__version__, "1.2.0")
+        with tempfile.TemporaryDirectory() as tmpd:
+            root = Path(tmpd)
+            repo = root / "repo"
+            repo.mkdir()
+            (repo / "state.txt").write_text("BASE", encoding="utf-8")
+            loop = EvosymbexLoop(repo, state_dir=root / "state")
+
+            def measure_v12(rp: Path) -> dict[str, float]:
+                tag = (rp / "state.txt").read_text(encoding="utf-8")
+                if tag == "BASE":
+                    return {"pass_rate": 0.50, "retention": 0.80, "inv_ok": 1.0, "adapter_kb": 0.0, "tokens": 25.0}
+                if tag == "GOOD_WITH_ADAPTER":
+                    return {"pass_rate": 0.75, "retention": 0.80, "inv_ok": 1.0, "adapter_kb": 42000.0, "tokens": 18.0}
+                if tag == "OVER_CEILING":
+                    return {"pass_rate": 0.90, "retention": 0.90, "inv_ok": 1.0, "adapter_kb": 500000.0, "tokens": 12.0}
+                if tag == "STREAMLINED_TIE":
+                    return {"pass_rate": 0.75, "retention": 0.80, "inv_ok": 1.0, "adapter_kb": 24000.0, "tokens": 14.0}
+                return {"pass_rate": 0.80, "retention": 0.60, "inv_ok": 1.0, "adapter_kb": 20000.0, "tokens": 15.0}
+
+            primary = ("pass_rate", "retention", "inv_ok")
+            floors = {"inv_ok": 1.0, "retention": 0.80}
+            ceilings = {"adapter_kb": 100000.0}
+            hib = {"pass_rate": True, "retention": True, "inv_ok": True, "adapter_kb": False, "tokens": False}
+
+            # 1. Real quality win ACCEPTED despite adapter_kb rising from 0 -> 42 MB (within ceiling)
+            r1 = loop.run_cycle(
+                EvolutionProposal("llm", "Adapter Win", "r", "", {"state.txt": "GOOD_WITH_ADAPTER"}, higher_is_better=hib, invariant_floors=floors, primary_metrics=primary, invariant_ceilings=ceilings),
+                measure_fn=measure_v12,
+            )
+            self.assertEqual(r1["decision"], "ACCEPT_RETAIN", r1)
+            self.assertIn("adapter_kb", r1["secondary_tradeoffs"])
+            self.assertIn("PRIMARY_IMPROVED_WITH_BUDGETED_TRADEOFF", r1["decision_reason"])
+
+            # 2. Adapter exceeding hard budget ceiling REJECTED & rolled back
+            r2 = loop.run_cycle(
+                EvolutionProposal("llm", "Over Ceiling", "r", "", {"state.txt": "OVER_CEILING"}, higher_is_better=hib, invariant_floors=floors, primary_metrics=primary, invariant_ceilings=ceilings),
+                measure_fn=measure_v12,
+            )
+            self.assertEqual(r2["decision"], "REJECT_ROLLBACK")
+            self.assertGreater(len(r2["ceiling_violations"]), 0)
+            self.assertEqual((repo / "state.txt").read_text(encoding="utf-8"), "GOOD_WITH_ADAPTER")
+
+            # 3. Primary tie with smaller adapter & fewer tokens ACCEPTED via streamlining tie-break
+            r3 = loop.run_cycle(
+                EvolutionProposal("llm", "Streamline Tie", "r", "", {"state.txt": "STREAMLINED_TIE"}, higher_is_better=hib, invariant_floors=floors, primary_metrics=primary, invariant_ceilings=ceilings),
+                measure_fn=measure_v12,
+            )
+            self.assertEqual(r3["decision"], "ACCEPT_RETAIN", r3)
+            self.assertIn("STREAMLINING_TIE_BREAK", r3["decision_reason"])
+
+            # 4. Failure-driven AdaptiveRecipeSynthesizer boosts worst category & preserves >=30-45% replay
+            diag = AdaptiveRecipeSynthesizer.diagnose_failures([
+                {"id": "c1", "cat": "code_invariant", "pass": False, "inv_ok": True},
+                {"id": "c2", "cat": "code_invariant", "pass": False, "inv_ok": True},
+                {"id": "j1", "cat": "json_schema", "pass": True},
+                {"id": "g1", "cat": "general_retention", "pass": False},
+            ])
+            self.assertEqual(diag["worst_category"], "code_invariant")
+            self.assertTrue(diag["retention_risk"])
+            next_rec = AdaptiveRecipeSynthesizer.synthesize_next_recipe({"lr": 2e-4, "r": 16, "steps": 24}, diag, loop.ledger, "llm", 2)
+            self.assertLess(next_rec["lr"], 2e-4)
+            self.assertGreaterEqual(next_rec["replay_ratio"], 0.45)
+            self.assertEqual(next_rec["focus_category"], "code_invariant")
 
 
 if __name__ == "__main__":

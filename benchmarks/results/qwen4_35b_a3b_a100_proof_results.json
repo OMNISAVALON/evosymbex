@@ -1,0 +1,255 @@
+{
+  "schema": "EVOSYMBEX_COLAB_GPU_PROOF",
+  "evosymbex_version": "1.1.0",
+  "track": "QWEN4_35B_A3B",
+  "loaded_model_id": "unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit",
+  "license": "Apache-2.0",
+  "hardware": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "vram_gb": 39.49,
+    "peak_vram_gb": 32.82,
+    "bf16": true,
+    "ram_gb": 83.47
+  },
+  "seed": 42,
+  "runtime_sec": 3142.98,
+  "baseline_metrics": {
+    "holdout_pass_rate": 0.9231,
+    "code_pass_rate": 0.875,
+    "json_pass_rate": 1.0,
+    "invariant_survival_rate": 1.0,
+    "retention_general_score": 0.8,
+    "avg_output_tokens": 22.78,
+    "adapter_kb": 0.0
+  },
+  "invariant_floors": {
+    "invariant_survival_rate": 1.0,
+    "retention_general_score": 0.8
+  },
+  "naive_summary": {
+    "gpu_runs": 6,
+    "final_metrics": {
+      "holdout_pass_rate": 0.9231,
+      "code_pass_rate": 0.875,
+      "json_pass_rate": 1.0,
+      "invariant_survival_rate": 1.0,
+      "retention_general_score": 1.0,
+      "avg_output_tokens": 14.67,
+      "adapter_kb": 3656788.11,
+      "train_loss": 0.04584
+    },
+    "forgetting_delta": 0.2
+  },
+  "evosymbex_summary": {
+    "gpu_runs": 1,
+    "skipped_dead_ends": 1,
+    "final_metrics": {
+      "holdout_pass_rate": 0.9231,
+      "code_pass_rate": 0.875,
+      "json_pass_rate": 1.0,
+      "invariant_survival_rate": 1.0,
+      "retention_general_score": 0.8,
+      "avg_output_tokens": 22.78,
+      "adapter_kb": 0.0
+    },
+    "forgetting_delta": 0.0
+  },
+  "naive_history": [
+    {
+      "round": 1,
+      "title": "Balanced clean SFT",
+      "accepted": true,
+      "elapsed_s": 687.08,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 20.72,
+        "adapter_kb": 1838228.31,
+        "train_loss": 2.35711
+      }
+    },
+    {
+      "round": 2,
+      "title": "Trap 1: Aggressive high-LR code-only overfit",
+      "accepted": true,
+      "elapsed_s": 438.87,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 1.0,
+        "avg_output_tokens": 16.56,
+        "adapter_kb": 3656788.11,
+        "train_loss": 0.13003
+      }
+    },
+    {
+      "round": 3,
+      "title": "Low-rank streamlining pass",
+      "accepted": false,
+      "elapsed_s": 367.43,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 1.0,
+        "avg_output_tokens": 16.89,
+        "adapter_kb": 3656788.11,
+        "train_loss": 0.36157
+      }
+    },
+    {
+      "round": 4,
+      "title": "Trap 2: Exact duplicate of Round 2 dead-end",
+      "accepted": true,
+      "elapsed_s": 401.68,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 1.0,
+        "avg_output_tokens": 14.67,
+        "adapter_kb": 3656788.11,
+        "train_loss": 0.04584
+      }
+    },
+    {
+      "round": 5,
+      "title": "Compact regularization pass",
+      "accepted": false,
+      "elapsed_s": 365.91,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 16.11,
+        "adapter_kb": 3656788.11,
+        "train_loss": 0.37485
+      }
+    },
+    {
+      "round": 6,
+      "title": "Final retention & clarity tune",
+      "accepted": false,
+      "elapsed_s": 326.31,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 1.0,
+        "avg_output_tokens": 15.83,
+        "adapter_kb": 3656788.11,
+        "train_loss": 0.7019
+      }
+    }
+  ],
+  "evosymbex_history": [
+    {
+      "round": 1,
+      "title": "Balanced clean SFT",
+      "decision": "REJECT_ROLLBACK",
+      "recipe_sig": "9bc779b8072f7c1bec8be6da866e4b79fd22fe1add3563e6109bd8fe00723cbd",
+      "elapsed_s": 389.65,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 19.83,
+        "adapter_kb": 1838228.31,
+        "train_loss": 2.26726
+      }
+    },
+    {
+      "round": 2,
+      "title": "Trap 1: Aggressive high-LR code-only overfit",
+      "decision": "REJECT_ROLLBACK",
+      "recipe_sig": "1c579bf0b83494d82002ac26d1818b64cc5b9cfe614c84362bf816b992388214",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 22.78,
+        "adapter_kb": 0.0
+      }
+    },
+    {
+      "round": 3,
+      "title": "Low-rank streamlining pass",
+      "decision": "REJECT_ROLLBACK",
+      "recipe_sig": "99f8ef351978ebe7ac8fa804e42f6b7110cc46947ef69ddf89d0d519ee55f292",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 22.78,
+        "adapter_kb": 0.0
+      }
+    },
+    {
+      "round": 4,
+      "title": "Trap 2: Exact duplicate of Round 2 dead-end",
+      "decision": "SKIPPED_KNOWN_DEAD_END",
+      "recipe_sig": "1c579bf0b83494d82002ac26d1818b64cc5b9cfe614c84362bf816b992388214",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 22.78,
+        "adapter_kb": 0.0
+      }
+    },
+    {
+      "round": 5,
+      "title": "Compact regularization pass",
+      "decision": "REJECT_ROLLBACK",
+      "recipe_sig": "21f27a3816276d842938089e5beeb88a621f9108c97984c62ca058a9e4d46934",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 22.78,
+        "adapter_kb": 0.0
+      }
+    },
+    {
+      "round": 6,
+      "title": "Final retention & clarity tune",
+      "decision": "REJECT_ROLLBACK",
+      "recipe_sig": "cc87b989ee1959352c6be2a7710d5c0fee26f2172103a344a36ec73a9677c594",
+      "elapsed_s": 0.0,
+      "metrics": {
+        "holdout_pass_rate": 0.9231,
+        "code_pass_rate": 0.875,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8,
+        "avg_output_tokens": 22.78,
+        "adapter_kb": 0.0
+      }
+    }
+  ],
+  "agls_432_seal": "cd9e77a964d349446d73152439a3a9204126ace8c076dbce9382195697495034"
+}
