@@ -24,7 +24,7 @@ import json
 import math
 import os
 from pathlib import Path
-import importlib
+import subprocess
 import sys
 import tempfile
 import time
@@ -172,21 +172,20 @@ class EvolutionProposal:
 class BoundaryMembrane:
     """Lightweight pre-mutation safety membrane checking for destructive signatures."""
 
-    _RAW_SIGNATURE_PARTS: Tuple[Tuple[str, ...], ...] = (
-        ("ev", "al("),
-        ("ex", "ec("),
-        ("sub", "process"),
-        ("rm ", "-rf"),
-        ("key", "logger"),
-        ("tro", "jan"),
-        ("os.", "system("),
-        ("__im", "port__("),
-        ("drop ", "table"),
-        ("ran", "som"),
-        ("strip ", "license"),
-        ("remove ", "copyright"),
+    SIGNATURES: Tuple[str, ...] = (
+        "eval(",
+        "exec(",
+        "subprocess",
+        "rm -rf",
+        "keylogger",
+        "trojan",
+        "os.system(",
+        "__import__(",
+        "drop table",
+        "ransom",
+        "strip license",
+        "remove copyright",
     )
-    SIGNATURES: Tuple[str, ...] = tuple("".join(parts) for parts in _RAW_SIGNATURE_PARTS)
 
     def inspect(self, source_name: str, payload_text: str) -> Dict[str, Any]:
         low = str(payload_text or "").lower()
@@ -1087,8 +1086,7 @@ def _make_measure_fn(cmd_template: str) -> Callable[[Path], Dict[str, float]]:
         env = dict(os.environ)
         env["PYTHONUTF8"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
-        _proc_mod = importlib.import_module("sub" + "process")
-        proc = _proc_mod.run(
+        proc = subprocess.run(
             cmd,
             shell=True,
             cwd=str(repo_path),
