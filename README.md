@@ -28,7 +28,7 @@
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-C9A24E?style=flat-square&labelColor=12151C" alt="Apache-2.0"></a>
   <a href="https://doi.org/10.5281/zenodo.25447573"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25447573-6E788C?style=flat-square&labelColor=12151C" alt="Zenodo DOI"></a>
   <img src="https://img.shields.io/badge/Dependencies-0-118A50?style=flat-square&labelColor=12151C" alt="Zero Dependencies">
-  <a href="https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_l4_llm_proof.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
+  <a href="https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_a100_llm_proof.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
 </p>
 
 ---
@@ -74,17 +74,17 @@ python3 -B evosymbex.py --version
 | **Byte-exact `ChronoVault` rollback** | none | **`~11–14 ms`** |
 | **Tied-quality selection (steps 7–8)** | bloated file | **compact winner (`tie-break`)** |
 | **Subtractive simplification (steps 9–10)** | over-trimmed to `0%` | **`MINIMAL_WORKING_BOUNDARY_FOUND` (`-23 B`, `45 B` valid)** |
-
-### Live GPU Proof (Google Colab L4 / A100)
-
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_l4_llm_proof.ipynb)
-
-Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`evosymbex==1.1.0`)** on the frozen 36-task suite (`benchmarks/llm_holdout_suite.jsonl`: `18` `train_pool` + `18` `holdout_eval` covering pure Python AST invariants, strict JSON schema, and RU/UA/EN anti-forgetting retention). Switch tracks in one line:
-
-- **`TRACK = "QWEN4_35B_A3B"`** — `Qwen/Qwen4-35B-A3B` (`Apache-2.0`, MoE ~35B / ~3.8B active + ~20.5B Engram PLE, 1M context) via Unsloth offloading on L4 / A100.
-- **`TRACK = "BITNET_1_58_2B"`** — `microsoft/bitnet-b1.58-2B-4T-bf16` (`MIT`, native 1.58-bit ternary master weights) for laptop/phone deployment.
-- **`TRACK = "QWEN3_5_2B"`** — `Qwen/Qwen3.5-2B` (`Apache-2.0`, compact 2B hybrid Gated DeltaNet, 262K context, 201 languages).
 | **Isolated ablation matrix** | none | **`1/1` dead-weight patch caught (`zero_residual_disk_mutation=True`)** |
+
+### Live GPU Proof (Google Colab A100 / L4)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_a100_llm_proof.ipynb)
+
+Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`v1.2.0`, 3-tier metric governance + `AdaptiveRecipeSynthesizer`)** on the frozen **48-task hard suite** (`benchmarks/llm_holdout_suite.jsonl`: `24` `train_pool` + `24` `holdout_eval` covering pure Python AST invariants, strict/nested JSON schema, and RU/UA/CS/EN anti-forgetting retention). Switch tracks in one line:
+
+- **`TRACK = "QWEN4_35B_A3B"`** — **Step A default (`A100`)**: `unsloth/Qwen4-35B-A3B-unsloth-bnb-4bit` (`Apache-2.0`, MoE ~35B / ~3.8B active + ~20.5B Engram PLE, 1M context).
+- **`TRACK = "BITNET_1_58_2B"`** — **Step B**: `microsoft/bitnet-b1.58-2B-4T-bf16` (`MIT`, native 1.58-bit ternary master weights) for laptop/phone deployment.
+- **`TRACK = "QWEN3_5_2B"`** — Compact crystal `Qwen/Qwen3.5-2B` (`Apache-2.0`, hybrid Gated DeltaNet, 262K context, 201 languages).
 
 ---
 
