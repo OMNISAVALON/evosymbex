@@ -320,9 +320,10 @@ class TestEvosymbexStandalone(unittest.TestCase):
             self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing asset: {p}")
 
     def test_09_v12_three_tier_governance_and_adaptive_synthesizer(self) -> None:
+        import json as _json
         from evosymbex import AdaptiveRecipeSynthesizer
 
-        self.assertEqual(evosymbex.__version__, "1.2.0")
+        self.assertEqual(evosymbex.__version__, "1.2.1")
         with tempfile.TemporaryDirectory() as tmpd:
             root = Path(tmpd)
             repo = root / "repo"
@@ -386,6 +387,126 @@ class TestEvosymbexStandalone(unittest.TestCase):
             self.assertLess(next_rec["lr"], 2e-4)
             self.assertGreaterEqual(next_rec["replay_ratio"], 0.45)
             self.assertEqual(next_rec["focus_category"], "code_invariant")
+
+    def test_10_bitnet_2b_dry_run_digital_twin(self) -> None:
+        """<100ms dry-run digital twin replaying observed BitNet 1.58 2B L4 telemetry before cloud GPU runs."""
+        import json as _json
+        from evosymbex import AdaptiveRecipeSynthesizer
+
+        baseline = {
+            "holdout_pass_rate": 0.5882,
+            "code_pass_rate": 0.40,
+            "json_pass_rate": 0.8571,
+            "invariant_survival_rate": 0.80,
+            "retention_general_score": 0.5714,
+            "avg_output_tokens": 30.42,
+            "adapter_kb": 0.0,
+        }
+        primary = (
+            "holdout_pass_rate",
+            "code_pass_rate",
+            "json_pass_rate",
+            "retention_general_score",
+            "invariant_survival_rate",
+        )
+        # Fix #1: floors anchored to real Gen-0 baseline (never artificially above 0.80!)
+        floors = {
+            "invariant_survival_rate": baseline["invariant_survival_rate"],
+            "retention_general_score": baseline["retention_general_score"],
+        }
+        ceilings = {"adapter_kb": 350000.0}
+        hib = {
+            "holdout_pass_rate": True,
+            "code_pass_rate": True,
+            "json_pass_rate": True,
+            "invariant_survival_rate": True,
+            "retention_general_score": True,
+            "avg_output_tokens": False,
+            "adapter_kb": False,
+        }
+        # Simulated 6-round outcomes matching real BitNet 2B L4 dynamics
+        outcomes = {
+            1: ({**baseline, "holdout_pass_rate": 0.6471, "code_pass_rate": 0.50, "invariant_survival_rate": 0.80, "avg_output_tokens": 25.08, "adapter_kb": 101347.98}, 3.74),
+            2: ({**baseline, "holdout_pass_rate": 0.6471, "code_pass_rate": 0.50, "invariant_survival_rate": 0.80, "avg_output_tokens": 24.50, "adapter_kb": 101347.98}, 3.55),
+            3: ({**baseline, "holdout_pass_rate": 0.4706, "code_pass_rate": 0.60, "json_pass_rate": 0.2857, "invariant_survival_rate": 1.0, "retention_general_score": 0.2857, "avg_output_tokens": 16.33, "adapter_kb": 101347.98}, 0.63),
+            4: ({**baseline, "holdout_pass_rate": 0.7059, "code_pass_rate": 0.70, "json_pass_rate": 0.7143, "invariant_survival_rate": 1.0, "retention_general_score": 0.5714, "avg_output_tokens": 18.04, "adapter_kb": 101347.98}, 0.42),
+            5: ({**baseline, "holdout_pass_rate": 0.8235, "code_pass_rate": 0.70, "json_pass_rate": 1.00, "invariant_survival_rate": 1.0, "retention_general_score": 0.5714, "avg_output_tokens": 17.96, "adapter_kb": 101347.98}, 0.85),
+            6: ({**baseline, "holdout_pass_rate": 0.8235, "code_pass_rate": 0.70, "json_pass_rate": 1.00, "invariant_survival_rate": 1.0, "retention_general_score": 0.5714, "avg_output_tokens": 15.20, "adapter_kb": 101347.98}, 0.81),
+        }
+
+        with tempfile.TemporaryDirectory() as tmpd:
+            repo = Path(tmpd) / "repo"
+            repo.mkdir()
+            (repo / "active_recipe.json").write_text('{"round": 0}', encoding="utf-8")
+            loop = EvosymbexLoop(repo, state_dir=Path(tmpd) / "state")
+            cur_recipe = {"lr": 3.5e-4, "r": 16, "steps": 36}
+            last_diag = {
+                "worst_category": "code_invariant",
+                "invariant_failures": 0,
+                "retention_risk": True,
+                "invariant_regressed": False,
+                "retention_regressed": False,
+                "last_train_loss": None,
+            }
+            tried: set[str] = set()
+            seen_fps: list[str] = []
+            recipes_by_round: dict[int, dict] = {}
+            decisions: dict[int, str] = {}
+            champion = dict(baseline)
+
+            def measure_twin(rp: Path) -> dict[str, float]:
+                cfg = _json.loads((rp / "active_recipe.json").read_text(encoding="utf-8"))
+                rn = int(cfg.get("round", 0))
+                src = baseline if rn == 0 else outcomes[rn][0]
+                return {k: float(src[k]) for k in hib}
+
+            for r_idx in range(1, 7):
+                rec = AdaptiveRecipeSynthesizer.synthesize_next_recipe(
+                    cur_recipe, last_diag, loop.ledger, "llm_lora_bitnet", r_idx,
+                    min_replay_ratio=0.30, tried_fingerprints=tried,
+                )
+                tried.add(rec["recipe_fingerprint"])
+                seen_fps.append(rec["recipe_fingerprint"])
+                recipes_by_round[r_idx] = rec
+                res = loop.run_cycle(
+                    EvolutionProposal(
+                        "llm_lora_bitnet", rec["title"], rec["rationale"], "",
+                        {"active_recipe.json": _json.dumps(rec, sort_keys=True)},
+                        higher_is_better=hib, invariant_floors=floors,
+                        primary_metrics=primary, invariant_ceilings=ceilings,
+                    ),
+                    measure_fn=measure_twin,
+                )
+                decisions[r_idx] = res["decision"]
+                m, loss = outcomes[r_idx]
+                if res["decision"] == "ACCEPT_RETAIN":
+                    champion = dict(m)
+                    cur_recipe = {k: rec[k] for k in ("lr", "r", "steps")}
+                last_diag = {
+                    "worst_category": "code_invariant",
+                    "invariant_failures": 0,
+                    "retention_risk": True,
+                    "invariant_regressed": m["invariant_survival_rate"] < baseline["invariant_survival_rate"],
+                    "retention_regressed": m["retention_general_score"] < baseline["retention_general_score"],
+                    "last_train_loss": loss,
+                    "last_rejected": res["decision"] != "ACCEPT_RETAIN",
+                }
+
+            # 1. Baseline-anchored floor accepts genuine R1 gain (+0.0589 pass, inv=0.80 == baseline)
+            self.assertEqual(decisions[1], "ACCEPT_RETAIN")
+            # 2. Underfit (loss=3.74) boosts LR >= 3.5e-4 & steps >= 36 instead of stalling at 9e-5/20
+            self.assertGreaterEqual(recipes_by_round[2]["lr"], 3.5e-4)
+            self.assertGreaterEqual(recipes_by_round[2]["steps"], 36)
+            # 3. Every single round uses a distinct recipe fingerprint (zero duplicate loops!)
+            self.assertEqual(len(seen_fps), len(set(seen_fps)))
+            # 4. Catastrophic forgetting trap (R3) is REJECTED and R4 halves LR & boosts replay >= 0.45
+            self.assertEqual(decisions[3], "REJECT_ROLLBACK")
+            self.assertLess(recipes_by_round[4]["lr"], recipes_by_round[3]["lr"])
+            self.assertGreaterEqual(recipes_by_round[4]["replay_ratio"], 0.45)
+            # 5. Final champion beats Gen-0 decisively (>= 0.80 pass, 0 forgetting, 0 invariant drop)
+            self.assertGreaterEqual(champion["holdout_pass_rate"], 0.80)
+            self.assertGreaterEqual(champion["retention_general_score"], baseline["retention_general_score"])
+            self.assertGreaterEqual(champion["invariant_survival_rate"], baseline["invariant_survival_rate"])
 
 
 if __name__ == "__main__":

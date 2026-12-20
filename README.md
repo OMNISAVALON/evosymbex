@@ -28,7 +28,7 @@
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-C9A24E?style=flat-square&labelColor=12151C" alt="Apache-2.0"></a>
   <a href="https://doi.org/10.5281/zenodo.25447573"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25447573-6E788C?style=flat-square&labelColor=12151C" alt="Zenodo DOI"></a>
   <img src="https://img.shields.io/badge/Dependencies-0-118A50?style=flat-square&labelColor=12151C" alt="Zero Dependencies">
-  <a href="https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_a100_llm_proof.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
+  <a href="https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_gpu_proof.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
 </p>
 
 ---
@@ -78,9 +78,9 @@ python3 -B evosymbex.py --version
 
 ### Live GPU Proof (Google Colab A100 / L4)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_a100_llm_proof.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_gpu_proof.ipynb)
 
-Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`v1.2.0`, 3-tier metric governance + `AdaptiveRecipeSynthesizer` + single-host `rslora` with exact LoRA weight rollback & batched KV-cache eval)** across two frozen **48-task suites** (`24` `train_pool` + `24` `holdout_eval`, RU/UA/CS/EN):
+Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`v1.2.1`, baseline-anchored floors + underfit-aware `AdaptiveRecipeSynthesizer` + zero-duplicate rollback exploration + single-host `rslora` with exact LoRA weight rollback & batched KV-cache eval)** across two frozen **48-task suites** (`24` `train_pool` + `24` `holdout_eval`, RU/UA/CS/EN):
 - `benchmarks/llm_holdout_suite.jsonl` — default suite for compact `2B` models (`BITNET_1_58_2B`, `QWEN3_5_2B`).
 - `benchmarks/llm_flagship_hard_suite.jsonl` — flagship-hard suite auto-selected for `QWEN4_35B_A3B` (stack VM, CRC3 trits, HLC, 3-tier Pareto, Kahn DAG waves, nested JSON transforms).
 

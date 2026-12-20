@@ -33,7 +33,7 @@ import uuid
 import zlib
 
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 SCHEMA_ID = "evosymbex.loop.v1"
 ORIGIN_TAG = "OMNISAVALON"
 
@@ -681,8 +681,10 @@ class AdaptiveRecipeSynthesizer:
         round_index: int,
         *,
         min_replay_ratio: float = 0.30,
+        tried_fingerprints: Optional[Sequence[str]] = None,
     ) -> Dict[str, Any]:
-        """Synthesizes an adaptive curriculum & hyperparameter recipe while dodging known dead ends."""
+        """Synthesizes an adaptive curriculum & hyperparameter recipe while dodging dead ends & duplicates."""
+        tried_set = set(tried_fingerprints or ())
         base_lr = float(current_recipe.get("lr", 1.5e-4))
         base_r = int(current_recipe.get("r", 16))
         base_steps = int(current_recipe.get("steps", 20))
@@ -691,6 +693,10 @@ class AdaptiveRecipeSynthesizer:
         ret_risk = bool(diagnosis.get("retention_risk", False))
         last_rejected = bool(diagnosis.get("last_rejected", False))
         last_verifier_error = bool(diagnosis.get("last_verifier_error", False))
+        inv_regressed = bool(diagnosis["invariant_regressed"]) if "invariant_regressed" in diagnosis else (inv_fail > 0)
+        ret_regressed = bool(diagnosis["retention_regressed"]) if "retention_regressed" in diagnosis else ret_risk
+        raw_loss = diagnosis.get("last_train_loss")
+        underfit = raw_loss is not None and float(raw_loss) >= 2.0
 
         lr = base_lr
         r = base_r
@@ -698,31 +704,40 @@ class AdaptiveRecipeSynthesizer:
         replay_ratio = max(0.30, float(min_replay_ratio))
         reasons: List[str] = []
 
-        if inv_fail > 0 or ret_risk or last_verifier_error:
+        if inv_regressed or ret_regressed or last_verifier_error:
             lr = max(2.0e-5, round(base_lr * 0.5, 7))
             replay_ratio = max(replay_ratio, 0.45)
             r = max(8, base_r)
-            steps = max(12, min(base_steps, 20))
+            steps = max(16, min(base_steps, 24))
             reasons.append("halved LR and raised replay anchor to >=45% for stability/anti-forgetting")
+        elif underfit:
+            lr = round(min(6.0e-4, max(3.5e-4, base_lr * 1.8)), 7)
+            replay_ratio = max(replay_ratio, 0.35)
+            r = max(16, base_r)
+            steps = min(48, max(36, base_steps + 12))
+            reasons.append(f"boosted LR and steps after underfitting (loss={round(float(raw_loss), 3)})")
         elif last_rejected:
-            lr = max(2.5e-5, round(base_lr * 0.72, 7))
-            r = 8 if base_r >= 16 else 16
-            steps = min(40, max(16, base_steps + 5))
-            reasons.append("shifted rank and damped LR after rollback")
+            lr = round(min(5.5e-4, max(4.0e-5, base_lr * (1.35 if round_index % 2 == 1 else 0.72))), 7)
+            replay_ratio = 0.40 if round_index % 2 == 0 else max(0.30, float(min_replay_ratio))
+            steps = min(48, max(24, base_steps + (8 if round_index % 2 == 1 else -4)))
+            reasons.append("explored shifted LR/steps after rollback")
         elif worst:
-            lr = round(min(4.0e-4, base_lr * (1.15 if round_index % 2 == 1 else 0.85)), 7)
-            r = 16 if worst == "code_invariant" else 8
-            steps = min(40, max(18, base_steps + 5))
+            lr = round(min(5.0e-4, max(1.2e-4, base_lr * (1.20 if round_index % 2 == 1 else 0.85))), 7)
+            r = 16 if worst == "code_invariant" else max(8, base_r)
+            steps = min(48, max(28, base_steps + 6))
             reasons.append(f"targeted weak category '{worst}' with >= {int(replay_ratio * 100)}% replay")
         else:
-            lr = max(2.0e-5, round(base_lr * 0.65, 7))
+            lr = max(2.5e-5, round(base_lr * 0.65, 7))
             r = 8
-            steps = max(12, base_steps - 4)
+            steps = max(16, base_steps - 4)
             reasons.append("streamlining pass on plateau (narrow rank + shorter steps)")
 
         focus_cat = worst or "balanced"
-        # Perturb deterministically if identical recipe fingerprint sits in dead-end ledger
-        for attempt in range(4):
+        replay_cycle = (0.30, 0.35, 0.45, 0.40)
+        fp = ""
+        cand: Dict[str, Any] = {}
+        # Perturb deterministically if identical recipe fingerprint was already tried or sits in dead-end ledger
+        for attempt in range(8):
             cand = {
                 "round": int(round_index),
                 "title": f"Adaptive R{round_index}: focus={focus_cat}, r={r}, lr={lr}",
@@ -736,12 +751,13 @@ class AdaptiveRecipeSynthesizer:
             }
             fp_src = {k: cand[k] for k in ("lr", "r", "steps", "mix")}
             fp = agls_432_phi_hex(_canonical_json({"problem_class": problem_class.strip(), "recipe": fp_src}).encode("utf-8"))
-            if ledger is None or ledger.find_dead_end(problem_class, fp) is None:
+            if fp not in tried_set and (ledger is None or ledger.find_dead_end(problem_class, fp) is None):
                 cand["recipe_fingerprint"] = fp
                 return cand
-            lr = max(1.5e-5, round(lr * (0.7 if attempt % 2 == 0 else 1.25), 7))
-            steps = max(10, steps + (4 if attempt % 2 == 0 else -3))
-            reasons.append("avoided known dead-end fingerprint")
+            lr = min(6.5e-4, max(2.0e-5, round(lr * (1.28 if attempt % 2 == 0 else 0.78), 7)))
+            steps = min(56, max(16, steps + (6 if attempt % 2 == 0 else -4)))
+            replay_ratio = replay_cycle[attempt % len(replay_cycle)]
+            reasons.append("shifted away from tried/dead-end fingerprint")
         cand["recipe_fingerprint"] = fp
         return cand
 
