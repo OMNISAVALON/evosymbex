@@ -120,6 +120,12 @@ Code generation and model iteration now move faster than human review. Most self
 | **2. Genome Streamlining** | When two valid proposals tie on verified quality, Pareto selection breaks ties in favor of the **smaller byte footprint**. |
 | **3. Multi-Model Symbiotic Rounds** | Competing proposals run from the exact same untouched baseline with byte-exact rollback between trials. The winner commits, valid runner-ups become **`ALTERNATIVE_OUTRANKED`** lessons, and failing candidates become **`REJECT_ROLLBACK`** dead-end cards so no future model repeats them. |
 
+### New in `v1.4.1` (Temporal Horizon, Sovereign Reciprocity & Benchmark Non-Finality)
+- **`VolumetricBalanceField.assess_temporal_horizon(history_series)` & `EvosymbexLedger.assess_temporal_horizon(problem_class)`:** tracks the moving `Past ↔ Here-and-Now ↔ Future` trajectory (volumetric velocity, curvature, $\Phi$-damped 1-step projection, `CIRCULAR_STAGNATION` detection).
+- **Sovereign Reciprocity ($R = H_{\text{bal}} / \max_i u_i$) & Anti-Exploitation Guard:** distinguishes mutual balance from extractive asymmetry (`PARASITIC_EXTRACTION_RISK`), and adds the `SOVEREIGNTY_STRIP_EXPLOITATION` behavioral check in `BoundaryMembrane` (blocks attempts to disarm verification, membranes, seals, or rollback without constraining legitimate creative code).
+- **Benchmark Non-Finality (`projection_blindspot_risk`, `benchmark_is_complete_truth: False`):** flags narrow 1D/2D rubrics (`NARROW_BENCHMARK_PROJECTION`) so scores are used as a regression floor, never mistaken for total capability.
+- **CLI `balance --history '[...]'`** (optional `--fail-on-split` returns exit code `2` on `PARASITIC_EXTRACTION_RISK`).
+
 ### New in `v1.4.0` (Volumetric Balance & Orthogonal Expansion — `ЗОМ-432`)
 - **`VolumetricBalanceField` (Law X):** measures multi-dimensional capability growth via **AM–GM geometric volume** $V_{\text{geo}} = \left(\prod u_i\right)^{1/n}$, harmonic weakest-axis bound $H_{\text{bal}}$, **Gini polarization index** $G$ (detects "mirror-pan splits" where one axis surges while another collapses), and normalized Shannon effective dimensionality $D_{\text{eff}}$.
 - **Anti-Skew & Orthogonal Expansion Governance:** setting `max_skew_increase` rejects narrow-spike regressions (`DIMENSIONAL_SKEW_SPLIT`); opening a new verified dimension ($\ge 0.5$ normalized, zero regressions) is recognized as `ORTHOGONAL_DIMENSION_EXPANDED` rather than being discarded for falling outside an old flat rubric.
@@ -195,6 +201,7 @@ python3 -B examples/demo_round.py
 ## Honest Scope & Boundaries
 
 - Evosymbex improves **code, configs, routing, and local kernels** through deterministic external verification — it does not modify proprietary model weights.
+- **Benchmark non-finality:** static benchmarks and leaderboard scores are a necessary regression floor, never the complete macro+micro truth of an $N$-dimensional core (`projection_blindspot_risk`, `benchmark_is_complete_truth: False`).
 - `BoundaryMembrane` provides a lightweight static safety check; always treat `--verifier-cmd` as a trusted command configured by the operator (see [SECURITY.md](SECURITY.md)).
 - Licensed under Apache-2.0 (see [LICENSE.md](LICENSE.md) and [NOTICE](NOTICE)).
 

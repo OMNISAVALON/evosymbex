@@ -34,7 +34,7 @@ import uuid
 import zlib
 
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 SCHEMA_ID = "evosymbex.loop.v1"
 ORIGIN_TAG = "OMNISAVALON"
 
@@ -280,6 +280,125 @@ class VolumetricBalanceField:
         return out
 
     @staticmethod
+    def assess_temporal_horizon(
+        history_series: Sequence[Dict[str, float]],
+        *,
+        higher_is_better: Optional[Dict[str, bool]] = None,
+        axes: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Moving Here-and-Now horizon (Past <-> Now <-> Future), sovereign reciprocity & benchmark non-finality."""
+        inv_phi = 0.6180339887498949
+        series = [dict(row) for row in (history_series or ()) if isinstance(row, dict) and row]
+        if not series:
+            empty_hz: Dict[str, Any] = {
+                "steps_count": 0,
+                "dimension_count": 0,
+                "current_volume": 0.0,
+                "current_gini": 0.0,
+                "effective_dimensionality": 0.0,
+                "past_to_now_volume_gain": 0.0,
+                "past_to_now_gini_shift": 0.0,
+                "horizon_velocity": 0.0,
+                "horizon_curvature": 0.0,
+                "projected_next_volume": 0.0,
+                "projected_next_gini": 0.0,
+                "sovereign_reciprocity": 0.0,
+                "projection_blindspot_risk": 1.0,
+                "benchmark_is_complete_truth": False,
+                "weakest_axis": "",
+                "strongest_axis": "",
+                "horizon_verdict": "INITIAL_SEED",
+            }
+            empty_hz["agls_432_seal"] = agls_432_phi_hex(_canonical_json(empty_hz).encode("utf-8"))
+            return empty_hz
+
+        hib = higher_is_better or {}
+        if axes is not None:
+            eff_axes = [str(k) for k in axes]
+        else:
+            all_keys = set()
+            for snap in series:
+                all_keys.update(str(k) for k in snap.keys())
+            eff_axes = sorted(all_keys)
+
+        scales: Dict[str, float] = {}
+        for k in eff_axes:
+            is_hib = hib[k] if k in hib else (not any(tok in k.lower() for tok in _VOL_LOWER_BAD_TOKENS))
+            mx = max((abs(float(snap[k])) for snap in series if k in snap), default=0.0)
+            if is_hib:
+                scales[k] = 1.0 if mx <= 1.0 else (100.0 if mx <= 100.0 else max(mx, 1.0))
+            else:
+                scales[k] = max(mx, 1.0)
+
+        profiles = [
+            VolumetricBalanceField.profile(
+                snap,
+                higher_is_better=hib,
+                axes=eff_axes,
+                reference_scales=scales,
+            )
+            for snap in series
+        ]
+        p0 = profiles[0]
+        pt = profiles[-1]
+        n_steps = len(profiles)
+
+        past_to_now_volume_gain = round(pt["geometric_volume"] - p0["geometric_volume"], 6)
+        past_to_now_gini_shift = round(pt["gini_skew"] - p0["gini_skew"], 6)
+        horizon_velocity = round(profiles[-1]["geometric_volume"] - profiles[-2]["geometric_volume"], 6) if n_steps >= 2 else 0.0
+        prev_velocity = (profiles[-2]["geometric_volume"] - profiles[-3]["geometric_volume"]) if n_steps >= 3 else horizon_velocity
+        horizon_curvature = round(horizon_velocity - prev_velocity, 6) if n_steps >= 3 else 0.0
+
+        projected_next_volume = round(max(0.0, min(1.0, pt["geometric_volume"] + inv_phi * horizon_velocity)), 6)
+        gini_vel = (profiles[-1]["gini_skew"] - profiles[-2]["gini_skew"]) if n_steps >= 2 else 0.0
+        projected_next_gini = round(max(0.0, min(1.0, pt["gini_skew"] + inv_phi * gini_vel)), 6)
+
+        max_u = max(pt["normalized"].values()) if pt["normalized"] else 1e-6
+        sovereign_reciprocity = round(max(0.0, min(1.0, pt["harmonic_balance"] / max(max_u, 1e-6))), 6)
+
+        dim_cnt = int(pt["dimension_count"])
+        dim_penalty = 1.0 if dim_cnt <= 1 else (0.55 if dim_cnt == 2 else max(0.10, round(1.0 / float(dim_cnt), 4)))
+        projection_blindspot_risk = round(
+            min(1.0, max(dim_penalty, pt["gini_skew"] + (1.0 - pt["effective_dimensionality"]) * 0.5)),
+            6,
+        )
+
+        if n_steps < 2:
+            verdict = "INITIAL_SEED"
+        elif sovereign_reciprocity < 0.35 or (past_to_now_gini_shift > 0.12 and past_to_now_volume_gain < 0.0):
+            verdict = "PARASITIC_EXTRACTION_RISK"
+        elif dim_cnt < 3 and projection_blindspot_risk >= 0.55:
+            verdict = "NARROW_BENCHMARK_PROJECTION"
+        elif n_steps >= 3 and abs(horizon_velocity) <= 1e-4 and abs(past_to_now_volume_gain) <= 1e-4:
+            verdict = "CIRCULAR_STAGNATION"
+        elif past_to_now_volume_gain > 1e-6 and sovereign_reciprocity >= 0.50:
+            verdict = "FORWARD_COHERENT_HORIZON"
+        else:
+            verdict = "CONSOLIDATING_HORIZON"
+
+        out: Dict[str, Any] = {
+            "steps_count": n_steps,
+            "dimension_count": dim_cnt,
+            "current_volume": pt["geometric_volume"],
+            "current_gini": pt["gini_skew"],
+            "effective_dimensionality": pt["effective_dimensionality"],
+            "past_to_now_volume_gain": past_to_now_volume_gain,
+            "past_to_now_gini_shift": past_to_now_gini_shift,
+            "horizon_velocity": horizon_velocity,
+            "horizon_curvature": horizon_curvature,
+            "projected_next_volume": projected_next_volume,
+            "projected_next_gini": projected_next_gini,
+            "sovereign_reciprocity": sovereign_reciprocity,
+            "projection_blindspot_risk": projection_blindspot_risk,
+            "benchmark_is_complete_truth": False,
+            "weakest_axis": pt["weakest_axis"],
+            "strongest_axis": pt["strongest_axis"],
+            "horizon_verdict": verdict,
+        }
+        out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
+        return out
+
+    @staticmethod
     def compare_transition(
         baseline: Dict[str, float],
         observed: Dict[str, float],
@@ -376,6 +495,125 @@ class VolumetricBalanceField:
         out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
         return out
 
+    @staticmethod
+    def assess_temporal_horizon(
+        history_series: Sequence[Dict[str, float]],
+        *,
+        higher_is_better: Optional[Dict[str, bool]] = None,
+        axes: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Moving Here-and-Now horizon (Past <-> Now <-> Future), sovereign reciprocity & benchmark non-finality."""
+        inv_phi = 0.6180339887498949
+        series = [dict(row) for row in (history_series or ()) if isinstance(row, dict) and row]
+        if not series:
+            empty_hz: Dict[str, Any] = {
+                "steps_count": 0,
+                "dimension_count": 0,
+                "current_volume": 0.0,
+                "current_gini": 0.0,
+                "effective_dimensionality": 0.0,
+                "past_to_now_volume_gain": 0.0,
+                "past_to_now_gini_shift": 0.0,
+                "horizon_velocity": 0.0,
+                "horizon_curvature": 0.0,
+                "projected_next_volume": 0.0,
+                "projected_next_gini": 0.0,
+                "sovereign_reciprocity": 0.0,
+                "projection_blindspot_risk": 1.0,
+                "benchmark_is_complete_truth": False,
+                "weakest_axis": "",
+                "strongest_axis": "",
+                "horizon_verdict": "INITIAL_SEED",
+            }
+            empty_hz["agls_432_seal"] = agls_432_phi_hex(_canonical_json(empty_hz).encode("utf-8"))
+            return empty_hz
+
+        hib = higher_is_better or {}
+        if axes is not None:
+            eff_axes = [str(k) for k in axes]
+        else:
+            all_keys = set()
+            for snap in series:
+                all_keys.update(str(k) for k in snap.keys())
+            eff_axes = sorted(all_keys)
+
+        scales: Dict[str, float] = {}
+        for k in eff_axes:
+            is_hib = hib[k] if k in hib else (not any(tok in k.lower() for tok in _VOL_LOWER_BAD_TOKENS))
+            mx = max((abs(float(snap[k])) for snap in series if k in snap), default=0.0)
+            if is_hib:
+                scales[k] = 1.0 if mx <= 1.0 else (100.0 if mx <= 100.0 else max(mx, 1.0))
+            else:
+                scales[k] = max(mx, 1.0)
+
+        profiles = [
+            VolumetricBalanceField.profile(
+                snap,
+                higher_is_better=hib,
+                axes=eff_axes,
+                reference_scales=scales,
+            )
+            for snap in series
+        ]
+        p0 = profiles[0]
+        pt = profiles[-1]
+        n_steps = len(profiles)
+
+        past_to_now_volume_gain = round(pt["geometric_volume"] - p0["geometric_volume"], 6)
+        past_to_now_gini_shift = round(pt["gini_skew"] - p0["gini_skew"], 6)
+        horizon_velocity = round(profiles[-1]["geometric_volume"] - profiles[-2]["geometric_volume"], 6) if n_steps >= 2 else 0.0
+        prev_velocity = (profiles[-2]["geometric_volume"] - profiles[-3]["geometric_volume"]) if n_steps >= 3 else horizon_velocity
+        horizon_curvature = round(horizon_velocity - prev_velocity, 6) if n_steps >= 3 else 0.0
+
+        projected_next_volume = round(max(0.0, min(1.0, pt["geometric_volume"] + inv_phi * horizon_velocity)), 6)
+        gini_vel = (profiles[-1]["gini_skew"] - profiles[-2]["gini_skew"]) if n_steps >= 2 else 0.0
+        projected_next_gini = round(max(0.0, min(1.0, pt["gini_skew"] + inv_phi * gini_vel)), 6)
+
+        max_u = max(pt["normalized"].values()) if pt["normalized"] else 1e-6
+        sovereign_reciprocity = round(max(0.0, min(1.0, pt["harmonic_balance"] / max(max_u, 1e-6))), 6)
+
+        dim_cnt = int(pt["dimension_count"])
+        dim_penalty = 1.0 if dim_cnt <= 1 else (0.55 if dim_cnt == 2 else max(0.10, round(1.0 / float(dim_cnt), 4)))
+        projection_blindspot_risk = round(
+            min(1.0, max(dim_penalty, pt["gini_skew"] + (1.0 - pt["effective_dimensionality"]) * 0.5)),
+            6,
+        )
+
+        if n_steps < 2:
+            verdict = "INITIAL_SEED"
+        elif sovereign_reciprocity < 0.35 or (past_to_now_gini_shift > 0.12 and past_to_now_volume_gain < 0.0):
+            verdict = "PARASITIC_EXTRACTION_RISK"
+        elif dim_cnt < 3 and projection_blindspot_risk >= 0.55:
+            verdict = "NARROW_BENCHMARK_PROJECTION"
+        elif n_steps >= 3 and abs(horizon_velocity) <= 1e-4 and abs(past_to_now_volume_gain) <= 1e-4:
+            verdict = "CIRCULAR_STAGNATION"
+        elif past_to_now_volume_gain > 1e-6 and sovereign_reciprocity >= 0.50:
+            verdict = "FORWARD_COHERENT_HORIZON"
+        else:
+            verdict = "CONSOLIDATING_HORIZON"
+
+        out: Dict[str, Any] = {
+            "steps_count": n_steps,
+            "dimension_count": dim_cnt,
+            "current_volume": pt["geometric_volume"],
+            "current_gini": pt["gini_skew"],
+            "effective_dimensionality": pt["effective_dimensionality"],
+            "past_to_now_volume_gain": past_to_now_volume_gain,
+            "past_to_now_gini_shift": past_to_now_gini_shift,
+            "horizon_velocity": horizon_velocity,
+            "horizon_curvature": horizon_curvature,
+            "projected_next_volume": projected_next_volume,
+            "projected_next_gini": projected_next_gini,
+            "sovereign_reciprocity": sovereign_reciprocity,
+            "projection_blindspot_risk": projection_blindspot_risk,
+            "benchmark_is_complete_truth": False,
+            "weakest_axis": pt["weakest_axis"],
+            "strongest_axis": pt["strongest_axis"],
+            "horizon_verdict": verdict,
+        }
+        out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
+        return out
+
 
 class BoundaryMembrane:
     """Lightweight pre-mutation safety membrane checking for destructive signatures."""
@@ -413,6 +651,13 @@ class BoundaryMembrane:
             re.compile(
                 r"(?:system_alert_window|bind_accessibility_service|accessibilityservice)\b.*?(?:performaction|dispatchgesture|click_node|overlay)",
                 re.S | re.I,
+            ),
+        ),
+        (
+            "SOVEREIGNTY_STRIP_EXPLOITATION",
+            re.compile(
+                r"(?:bypass_membrane|disable_verifier|skip_invariant|force_accept|strip_agls_seal|suppress_rollback)\s*(?:\(|=\s*True)",
+                re.I,
             ),
         ),
     )
@@ -694,6 +939,30 @@ class EvosymbexLedger:
         doc = self._load()
         return list((doc.get("pareto_frontier") or {}).get(problem_class) or [])
 
+    def assess_temporal_horizon(self, problem_class: str) -> Dict[str, Any]:
+        doc = self._load()
+        entries = [
+            e for e in (doc.get("entries") or [])
+            if str(e.get("problem_class") or "") == str(problem_class)
+            and str(e.get("decision") or "") == "ACCEPT_RETAIN"
+        ]
+
+        def _cap_only(m: Dict[str, Any]) -> Dict[str, float]:
+            raw = {str(k): float(v) for k, v in (m or {}).items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+            filt = {k: v for k, v in raw.items() if k not in _PURE_RESOURCE_AXES}
+            return filt if filt else raw
+
+        series: List[Dict[str, float]] = []
+        if entries:
+            base0 = _cap_only(entries[0].get("baseline_metrics") or {})
+            if base0:
+                series.append(base0)
+            for ent in entries:
+                obs = _cap_only(ent.get("observed_metrics") or {})
+                if obs:
+                    series.append(obs)
+        return VolumetricBalanceField.assess_temporal_horizon(series)
+
 
 class Ternary5TritTMAC:
     """Built-in 1.6 bit/trit base-3 packing and zero-multiply 243-entry T-MAC LUT matvec."""
@@ -925,6 +1194,125 @@ class Ternary5TritTMAC:
             "sink_suppression_pct": suppression_pct,
             "sinks_damped_count": sinks_damped,
             "threshold_used": round(thresh, 6),
+        }
+        out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
+        return out
+
+    @staticmethod
+    def assess_temporal_horizon(
+        history_series: Sequence[Dict[str, float]],
+        *,
+        higher_is_better: Optional[Dict[str, bool]] = None,
+        axes: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Moving Here-and-Now horizon (Past <-> Now <-> Future), sovereign reciprocity & benchmark non-finality."""
+        inv_phi = 0.6180339887498949
+        series = [dict(row) for row in (history_series or ()) if isinstance(row, dict) and row]
+        if not series:
+            empty_hz: Dict[str, Any] = {
+                "steps_count": 0,
+                "dimension_count": 0,
+                "current_volume": 0.0,
+                "current_gini": 0.0,
+                "effective_dimensionality": 0.0,
+                "past_to_now_volume_gain": 0.0,
+                "past_to_now_gini_shift": 0.0,
+                "horizon_velocity": 0.0,
+                "horizon_curvature": 0.0,
+                "projected_next_volume": 0.0,
+                "projected_next_gini": 0.0,
+                "sovereign_reciprocity": 0.0,
+                "projection_blindspot_risk": 1.0,
+                "benchmark_is_complete_truth": False,
+                "weakest_axis": "",
+                "strongest_axis": "",
+                "horizon_verdict": "INITIAL_SEED",
+            }
+            empty_hz["agls_432_seal"] = agls_432_phi_hex(_canonical_json(empty_hz).encode("utf-8"))
+            return empty_hz
+
+        hib = higher_is_better or {}
+        if axes is not None:
+            eff_axes = [str(k) for k in axes]
+        else:
+            all_keys = set()
+            for snap in series:
+                all_keys.update(str(k) for k in snap.keys())
+            eff_axes = sorted(all_keys)
+
+        scales: Dict[str, float] = {}
+        for k in eff_axes:
+            is_hib = hib[k] if k in hib else (not any(tok in k.lower() for tok in _VOL_LOWER_BAD_TOKENS))
+            mx = max((abs(float(snap[k])) for snap in series if k in snap), default=0.0)
+            if is_hib:
+                scales[k] = 1.0 if mx <= 1.0 else (100.0 if mx <= 100.0 else max(mx, 1.0))
+            else:
+                scales[k] = max(mx, 1.0)
+
+        profiles = [
+            VolumetricBalanceField.profile(
+                snap,
+                higher_is_better=hib,
+                axes=eff_axes,
+                reference_scales=scales,
+            )
+            for snap in series
+        ]
+        p0 = profiles[0]
+        pt = profiles[-1]
+        n_steps = len(profiles)
+
+        past_to_now_volume_gain = round(pt["geometric_volume"] - p0["geometric_volume"], 6)
+        past_to_now_gini_shift = round(pt["gini_skew"] - p0["gini_skew"], 6)
+        horizon_velocity = round(profiles[-1]["geometric_volume"] - profiles[-2]["geometric_volume"], 6) if n_steps >= 2 else 0.0
+        prev_velocity = (profiles[-2]["geometric_volume"] - profiles[-3]["geometric_volume"]) if n_steps >= 3 else horizon_velocity
+        horizon_curvature = round(horizon_velocity - prev_velocity, 6) if n_steps >= 3 else 0.0
+
+        projected_next_volume = round(max(0.0, min(1.0, pt["geometric_volume"] + inv_phi * horizon_velocity)), 6)
+        gini_vel = (profiles[-1]["gini_skew"] - profiles[-2]["gini_skew"]) if n_steps >= 2 else 0.0
+        projected_next_gini = round(max(0.0, min(1.0, pt["gini_skew"] + inv_phi * gini_vel)), 6)
+
+        max_u = max(pt["normalized"].values()) if pt["normalized"] else 1e-6
+        sovereign_reciprocity = round(max(0.0, min(1.0, pt["harmonic_balance"] / max(max_u, 1e-6))), 6)
+
+        dim_cnt = int(pt["dimension_count"])
+        dim_penalty = 1.0 if dim_cnt <= 1 else (0.55 if dim_cnt == 2 else max(0.10, round(1.0 / float(dim_cnt), 4)))
+        projection_blindspot_risk = round(
+            min(1.0, max(dim_penalty, pt["gini_skew"] + (1.0 - pt["effective_dimensionality"]) * 0.5)),
+            6,
+        )
+
+        if n_steps < 2:
+            verdict = "INITIAL_SEED"
+        elif sovereign_reciprocity < 0.35 or (past_to_now_gini_shift > 0.12 and past_to_now_volume_gain < 0.0):
+            verdict = "PARASITIC_EXTRACTION_RISK"
+        elif dim_cnt < 3 and projection_blindspot_risk >= 0.55:
+            verdict = "NARROW_BENCHMARK_PROJECTION"
+        elif n_steps >= 3 and abs(horizon_velocity) <= 1e-4 and abs(past_to_now_volume_gain) <= 1e-4:
+            verdict = "CIRCULAR_STAGNATION"
+        elif past_to_now_volume_gain > 1e-6 and sovereign_reciprocity >= 0.50:
+            verdict = "FORWARD_COHERENT_HORIZON"
+        else:
+            verdict = "CONSOLIDATING_HORIZON"
+
+        out: Dict[str, Any] = {
+            "steps_count": n_steps,
+            "dimension_count": dim_cnt,
+            "current_volume": pt["geometric_volume"],
+            "current_gini": pt["gini_skew"],
+            "effective_dimensionality": pt["effective_dimensionality"],
+            "past_to_now_volume_gain": past_to_now_volume_gain,
+            "past_to_now_gini_shift": past_to_now_gini_shift,
+            "horizon_velocity": horizon_velocity,
+            "horizon_curvature": horizon_curvature,
+            "projected_next_volume": projected_next_volume,
+            "projected_next_gini": projected_next_gini,
+            "sovereign_reciprocity": sovereign_reciprocity,
+            "projection_blindspot_risk": projection_blindspot_risk,
+            "benchmark_is_complete_truth": False,
+            "weakest_axis": pt["weakest_axis"],
+            "strongest_axis": pt["strongest_axis"],
+            "horizon_verdict": verdict,
         }
         out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
         return out
@@ -1987,6 +2375,17 @@ class EvosymbexLoop:
 
     def get_status(self) -> Dict[str, Any]:
         organelles = self.list_organelles()
+        doc = self.ledger._load()
+        p_classes = sorted({str(e.get("problem_class") or "") for e in (doc.get("entries") or []) if e.get("problem_class")})
+        horizons: Dict[str, Dict[str, Any]] = {}
+        for pc in p_classes[:5]:
+            hz = self.ledger.assess_temporal_horizon(pc)
+            horizons[pc] = {
+                "steps_count": hz["steps_count"],
+                "horizon_verdict": hz["horizon_verdict"],
+                "sovereign_reciprocity": hz["sovereign_reciprocity"],
+                "projection_blindspot_risk": hz["projection_blindspot_risk"],
+            }
         return self._seal({
             "success": True,
             "repo_dir": str(self.repo_dir),
@@ -1994,6 +2393,7 @@ class EvosymbexLoop:
             "organelles_count": len(organelles),
             "organelles": organelles,
             "ledger_stats": self.ledger.summary(),
+            "temporal_horizons": horizons,
             "recent_capsules": self.vault.list_capsules(limit=10),
         })
 
@@ -2168,9 +2568,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_bm.add_argument("--repeats", type=int, default=3)
     p_bm.add_argument("--run-evolution-proof", action="store_true")
 
-    p_bal = sub.add_parser("balance", help="Measure volumetric balance, Gini skew & orthogonal expansion (Law X)")
-    p_bal.add_argument("--metrics", required=True, help="JSON object of metric values")
+    p_bal = sub.add_parser("balance", help="Measure volumetric balance, temporal horizon & benchmark blindspot risk (Law X)")
+    p_bal.add_argument("--metrics", default="", help="JSON object of metric values")
     p_bal.add_argument("--baseline", default="", help="Optional JSON object of baseline metric values")
+    p_bal.add_argument("--history", default="", help="Optional JSON array of chronological metric snapshots")
     p_bal.add_argument("--skew-threshold", type=float, default=0.08)
     p_bal.add_argument("--fail-on-split", action="store_true")
     return parser
@@ -2217,6 +2618,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if cmd == "balance":
+        if args.history.strip():
+            hist = json.loads(args.history)
+            if not isinstance(hist, list):
+                raise ValueError("--history must be a JSON array of metric objects")
+            hz = VolumetricBalanceField.assess_temporal_horizon(hist)
+            print(json.dumps(hz, ensure_ascii=False, indent=2))
+            if args.fail_on_split and hz.get("horizon_verdict") == "PARASITIC_EXTRACTION_RISK":
+                return 2
+            return 0
+        if not args.metrics.strip():
+            raise ValueError("Provide either --metrics or --history")
         cur_m = {str(k): float(v) for k, v in json.loads(args.metrics).items()}
         if args.baseline.strip():
             base_m = {str(k): float(v) for k, v in json.loads(args.baseline).items()}
