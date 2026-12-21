@@ -24,6 +24,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -33,7 +34,7 @@ import uuid
 import zlib
 
 
-__version__ = "1.2.1"
+__version__ = "1.3.0"
 SCHEMA_ID = "evosymbex.loop.v1"
 ORIGIN_TAG = "OMNISAVALON"
 
@@ -169,6 +170,8 @@ class EvolutionProposal:
     primary_metrics: Optional[Sequence[str]] = None
     invariant_ceilings: Optional[Dict[str, float]] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
+    metric_weights: Optional[Dict[str, float]] = None
+    tradeoff_tolerance: float = 0.0
 
 
 class BoundaryMembrane:
@@ -189,15 +192,40 @@ class BoundaryMembrane:
         "remove copyright",
     )
 
+    BEHAVIORAL_PATTERNS: Tuple[Tuple[str, "re.Pattern[str]"], ...] = (
+        (
+            "DYNAMIC_BUILTIN_EVASION",
+            re.compile(r"getattr\s*\(\s*(?:__builtins__|builtins)\b|globals\s*\(\s*\)\s*\[[^\]]+\]\s*\(", re.I),
+        ),
+        (
+            "ENCODED_PAYLOAD_EXECUTION",
+            re.compile(r"(?:b64decode|fromhex)\s*\([^)]*\).*?(?:\b(?:" + "ex" + "ec|" + "ev" + r"al|compile)\s*\()", re.S | re.I),
+        ),
+        (
+            "HIDDEN_NETWORK_EXFILTRATION",
+            re.compile(r"os\.environ\b.*?(?:urlopen|http\.client|socket\.create_connection)", re.S | re.I),
+        ),
+        (
+            "AI_UI_HIJACK_OVERLAY",
+            re.compile(
+                r"(?:system_alert_window|bind_accessibility_service|accessibilityservice)\b.*?(?:performaction|dispatchgesture|click_node|overlay)",
+                re.S | re.I,
+            ),
+        ),
+    )
+
     def inspect(self, source_name: str, payload_text: str) -> Dict[str, Any]:
-        low = str(payload_text or "").lower()
+        raw = str(payload_text or "")
+        low = raw.lower()
         hits = [sig for sig in self.SIGNATURES if sig in low]
-        admitted = len(hits) == 0
+        threat_signals = [label for label, rx in self.BEHAVIORAL_PATTERNS if rx.search(raw)]
+        admitted = len(hits) == 0 and len(threat_signals) == 0
         out: Dict[str, Any] = {
             "source_name": source_name,
             "admitted": admitted,
             "verdict": "ADMIT" if admitted else "BLOCKED_BY_MEMBRANE",
             "matched_signatures": hits,
+            "threat_signals": threat_signals,
         }
         out["seal_agls_432"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
         return out
@@ -395,7 +423,73 @@ class EvosymbexLedger:
             "rejected_count": sum(1 for e in entries if e.get("decision") == "REJECT_ROLLBACK"),
             "outranked_count": sum(1 for e in entries if e.get("decision") == "ALTERNATIVE_OUTRANKED"),
             "proposer_stats": doc.get("proposer_stats") or {},
+            "pareto_frontier_sizes": {k: len(v) for k, v in (doc.get("pareto_frontier") or {}).items()},
         }
+
+    def update_pareto_frontier(
+        self,
+        problem_class: str,
+        candidate_id: str,
+        title: str,
+        metrics: Dict[str, float],
+        frontier_metrics: Sequence[str],
+        *,
+        higher_is_better: Optional[Dict[str, bool]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Maintains non-dominated Pareto champions across trade-off axes (e.g., pass vs retention)."""
+        axes = [str(m) for m in frontier_metrics if str(m) in metrics]
+        if not axes:
+            return self.get_pareto_frontier(problem_class)
+        hib = higher_is_better or {}
+
+        def _is_hib(k: str) -> bool:
+            return hib[k] if k in hib else (not any(tok in k.lower() for tok in _LOWER_IS_BETTER_TOKENS))
+
+        def _dominates(a: Dict[str, float], b: Dict[str, float]) -> bool:
+            strictly_better = False
+            for k in axes:
+                av = float(a.get(k, -1e9 if _is_hib(k) else 1e9))
+                bv = float(b.get(k, -1e9 if _is_hib(k) else 1e9))
+                if _is_hib(k):
+                    if av < bv - 1e-9:
+                        return False
+                    if av > bv + 1e-9:
+                        strictly_better = True
+                else:
+                    if av > bv + 1e-9:
+                        return False
+                    if av < bv - 1e-9:
+                        strictly_better = True
+            return strictly_better
+
+        doc = self._load()
+        current = list((doc.get("pareto_frontier") or {}).get(problem_class) or [])
+        cand_entry: Dict[str, Any] = {
+            "candidate_id": candidate_id,
+            "title": title,
+            "metrics": {k: round(float(v), 6) for k, v in metrics.items()},
+            "axes": axes,
+            "recorded_utc": _utc_iso(),
+        }
+        cand_entry["agls_432_seal"] = agls_432_phi_hex(_canonical_json(cand_entry).encode("utf-8"))
+
+        # Drop candidate if any existing member dominates it or matches identical axis vector
+        for row in current:
+            rm = row.get("metrics") or {}
+            if _dominates(rm, cand_entry["metrics"]):
+                return current
+            if all(abs(float(rm.get(k, 0.0)) - float(cand_entry["metrics"].get(k, 0.0))) <= 1e-9 for k in axes):
+                return current
+
+        kept = [row for row in current if not _dominates(cand_entry["metrics"], row.get("metrics") or {})]
+        kept.append(cand_entry)
+        doc.setdefault("pareto_frontier", {})[problem_class] = kept[-32:]
+        self._save(doc)
+        return doc["pareto_frontier"][problem_class]
+
+    def get_pareto_frontier(self, problem_class: str) -> List[Dict[str, Any]]:
+        doc = self._load()
+        return list((doc.get("pareto_frontier") or {}).get(problem_class) or [])
 
 
 class Ternary5TritTMAC:
@@ -637,10 +731,14 @@ class AdaptiveRecipeSynthesizer:
     """Zero-dependency failure-driven active curriculum & hyperparameter evolver."""
 
     @staticmethod
-    def diagnose_failures(eval_details: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
-        """Aggregates per-category pass/fail rates, worst category, and invariant signals."""
+    def diagnose_failures(
+        eval_details: Sequence[Dict[str, Any]],
+        prev_failed_ids: Optional[Sequence[str]] = None,
+    ) -> Dict[str, Any]:
+        """Aggregates per-category pass/fail rates, boost weights, persistent failures, and invariant signals."""
         by_cat: Dict[str, Dict[str, int]] = {}
         invariant_failures = 0
+        failed_ids: List[str] = []
         for row in eval_details or ():
             if not isinstance(row, dict):
                 continue
@@ -651,23 +749,33 @@ class AdaptiveRecipeSynthesizer:
                 slot["passed"] += 1
             else:
                 slot["failed"] += 1
+                if row.get("id"):
+                    failed_ids.append(str(row["id"]))
             if "inv_ok" in row and not bool(row.get("inv_ok")):
                 invariant_failures += 1
 
         fail_rates: Dict[str, float] = {}
+        category_weights: Dict[str, float] = {}
         for cat, counts in by_cat.items():
-            fail_rates[cat] = round(counts["failed"] / max(1, counts["total"]), 4)
+            fr = round(counts["failed"] / max(1, counts["total"]), 4)
+            fail_rates[cat] = fr
+            category_weights[cat] = round(1.0 + 2.0 * fr, 2)
         worst_cat = max(
             fail_rates.items(),
             key=lambda kv: (kv[1], by_cat[kv[0]]["failed"], kv[0]),
         )[0] if fail_rates else ""
         if worst_cat and fail_rates.get(worst_cat, 0.0) <= 0.0:
             worst_cat = ""
+        prev_set = set(prev_failed_ids or ())
+        persistent_failed_ids = sorted(fid for fid in failed_ids if fid in prev_set)
         retention_fail_rate = fail_rates.get("general_retention", 0.0)
         return {
             "categories": by_cat,
             "fail_rates": fail_rates,
+            "category_weights": category_weights,
             "worst_category": worst_cat,
+            "failed_ids": sorted(failed_ids),
+            "persistent_failed_ids": persistent_failed_ids,
             "invariant_failures": invariant_failures,
             "retention_risk": retention_fail_rate > 0.0,
         }
@@ -682,8 +790,10 @@ class AdaptiveRecipeSynthesizer:
         *,
         min_replay_ratio: float = 0.30,
         tried_fingerprints: Optional[Sequence[str]] = None,
+        total_rounds: int = 6,
+        lr_bracket: Optional[Dict[str, Optional[float]]] = None,
     ) -> Dict[str, Any]:
-        """Synthesizes an adaptive curriculum & hyperparameter recipe while dodging dead ends & duplicates."""
+        """Synthesizes an adaptive curriculum with Golden-Section LR bracketing & 2-phase consolidation."""
         tried_set = set(tried_fingerprints or ())
         base_lr = float(current_recipe.get("lr", 1.5e-4))
         base_r = int(current_recipe.get("r", 16))
@@ -697,55 +807,124 @@ class AdaptiveRecipeSynthesizer:
         ret_regressed = bool(diagnosis["retention_regressed"]) if "retention_regressed" in diagnosis else ret_risk
         raw_loss = diagnosis.get("last_train_loss")
         underfit = raw_loss is not None and float(raw_loss) >= 2.0
+        cat_weights = dict(diagnosis.get("category_weights") or {})
+        last_lr_raw = diagnosis.get("last_lr")
+        last_lr = float(last_lr_raw) if last_lr_raw is not None else None
+
+        bracket = lr_bracket if isinstance(lr_bracket, dict) else {"lr_floor": None, "lr_ceiling": None}
+        bracket.setdefault("lr_floor", None)
+        bracket.setdefault("lr_ceiling", None)
+
+        if (inv_regressed or ret_regressed) and last_lr is not None:
+            new_ceil = round(max(2.5e-5, last_lr * 0.75), 7)
+            bracket["lr_ceiling"] = new_ceil if bracket["lr_ceiling"] is None else min(float(bracket["lr_ceiling"]), new_ceil)
+        if underfit and last_lr is not None and not (inv_regressed or ret_regressed):
+            new_floor = round(min(5.0e-4, last_lr * 1.15), 7)
+            bracket["lr_floor"] = new_floor if bracket["lr_floor"] is None else max(float(bracket["lr_floor"]), new_floor)
+        if bracket["lr_floor"] is not None and bracket["lr_ceiling"] is not None and float(bracket["lr_floor"]) >= float(bracket["lr_ceiling"]):
+            bracket["lr_floor"] = round(float(bracket["lr_ceiling"]) * 0.5, 7)
 
         lr = base_lr
         r = base_r
         steps = base_steps
         replay_ratio = max(0.30, float(min_replay_ratio))
+        weight_decay = 0.01
+        max_grad_norm = 1.0
+        warmup_ratio = 0.08
+        phase = "target"
+        focus_cat = worst or "balanced"
         reasons: List[str] = []
 
-        if inv_regressed or ret_regressed or last_verifier_error:
+        is_consolidation = (
+            int(total_rounds) >= 6
+            and int(round_index) >= int(total_rounds) - 1
+            and not last_rejected
+            and not underfit
+            and not (inv_regressed or ret_regressed)
+        )
+
+        if is_consolidation:
+            phase = "consolidate"
+            focus_cat = "balanced"
+            lr = max(3.5e-5, round(base_lr * 0.45, 7))
+            replay_ratio = max(replay_ratio, 0.40)
+            r = max(8, base_r)
+            steps = min(44, max(24, base_steps))
+            weight_decay = 0.02
+            max_grad_norm = 0.5
+            warmup_ratio = 0.12
+            reasons.append("2-phase consolidation polish across all categories with lower LR & tighter grad clip")
+        elif inv_regressed or ret_regressed or last_verifier_error:
+            phase = "recover"
             lr = max(2.0e-5, round(base_lr * 0.5, 7))
+            if bracket["lr_ceiling"] is not None:
+                lr = min(lr, float(bracket["lr_ceiling"]))
             replay_ratio = max(replay_ratio, 0.45)
             r = max(8, base_r)
             steps = max(16, min(base_steps, 24))
-            reasons.append("halved LR and raised replay anchor to >=45% for stability/anti-forgetting")
+            weight_decay = 0.02
+            max_grad_norm = 0.6
+            reasons.append("halved LR, tightened ceiling & raised replay anchor to >=45% for stability/anti-forgetting")
         elif underfit:
+            phase = "explore"
             lr = round(min(6.0e-4, max(3.5e-4, base_lr * 1.8)), 7)
             replay_ratio = max(replay_ratio, 0.35)
             r = max(16, base_r)
             steps = min(48, max(36, base_steps + 12))
             reasons.append(f"boosted LR and steps after underfitting (loss={round(float(raw_loss), 3)})")
         elif last_rejected:
+            phase = "explore"
             lr = round(min(5.5e-4, max(4.0e-5, base_lr * (1.35 if round_index % 2 == 1 else 0.72))), 7)
             replay_ratio = 0.40 if round_index % 2 == 0 else max(0.30, float(min_replay_ratio))
             steps = min(48, max(24, base_steps + (8 if round_index % 2 == 1 else -4)))
             reasons.append("explored shifted LR/steps after rollback")
         elif worst:
+            phase = "target"
             lr = round(min(5.0e-4, max(1.2e-4, base_lr * (1.20 if round_index % 2 == 1 else 0.85))), 7)
             r = 16 if worst == "code_invariant" else max(8, base_r)
             steps = min(48, max(28, base_steps + 6))
             reasons.append(f"targeted weak category '{worst}' with >= {int(replay_ratio * 100)}% replay")
         else:
+            phase = "consolidate"
             lr = max(2.5e-5, round(base_lr * 0.65, 7))
             r = 8
             steps = max(16, base_steps - 4)
+            weight_decay = 0.02
+            max_grad_norm = 0.5
             reasons.append("streamlining pass on plateau (narrow rank + shorter steps)")
 
-        focus_cat = worst or "balanced"
+        # Apply Golden-Section LR bracketing when ceiling/floor bounds are active
+        b_lo = bracket["lr_floor"]
+        b_hi = bracket["lr_ceiling"]
+        if b_lo is not None and b_hi is not None and float(b_lo) < float(b_hi):
+            if phase != "consolidate":
+                phi_pos = 0.618034 if round_index % 2 == 1 else 0.381966
+                lr = round(float(b_lo) + phi_pos * (float(b_hi) - float(b_lo)), 7)
+                reasons.append(f"golden-section LR inside [{b_lo}, {b_hi}]")
+            else:
+                lr = min(lr, float(b_hi))
+        elif b_hi is not None and lr > float(b_hi):
+            lr = float(b_hi)
+            reasons.append(f"clamped LR to learned ceiling {b_hi}")
+
         replay_cycle = (0.30, 0.35, 0.45, 0.40)
         fp = ""
         cand: Dict[str, Any] = {}
-        # Perturb deterministically if identical recipe fingerprint was already tried or sits in dead-end ledger
         for attempt in range(8):
             cand = {
                 "round": int(round_index),
-                "title": f"Adaptive R{round_index}: focus={focus_cat}, r={r}, lr={lr}",
+                "phase": phase,
+                "title": f"Adaptive R{round_index} [{phase}]: focus={focus_cat}, r={r}, lr={lr}",
                 "lr": lr,
                 "r": r,
                 "steps": steps,
                 "focus_category": focus_cat,
                 "replay_ratio": round(replay_ratio, 2),
+                "category_weights": cat_weights,
+                "weight_decay": weight_decay,
+                "max_grad_norm": max_grad_norm,
+                "warmup_ratio": warmup_ratio,
+                "lr_bracket": dict(bracket),
                 "mix": f"adaptive:{focus_cat}:rp{int(round(replay_ratio * 100))}",
                 "rationale": "; ".join(reasons) if reasons else "adaptive progression",
             }
@@ -754,7 +933,10 @@ class AdaptiveRecipeSynthesizer:
             if fp not in tried_set and (ledger is None or ledger.find_dead_end(problem_class, fp) is None):
                 cand["recipe_fingerprint"] = fp
                 return cand
-            lr = min(6.5e-4, max(2.0e-5, round(lr * (1.28 if attempt % 2 == 0 else 0.78), 7)))
+            cand_lr = round(lr * (1.28 if attempt % 2 == 0 else 0.78), 7)
+            if b_hi is not None:
+                cand_lr = min(cand_lr, float(b_hi))
+            lr = min(6.5e-4, max(2.0e-5, cand_lr))
             steps = min(56, max(16, steps + (6 if attempt % 2 == 0 else -4)))
             replay_ratio = replay_cycle[attempt % len(replay_cycle)]
             reasons.append("shifted away from tried/dead-end fingerprint")
@@ -864,6 +1046,8 @@ class EvosymbexLoop:
         invariant_floors: Optional[Dict[str, float]] = None,
         primary_metrics: Optional[Sequence[str]] = None,
         invariant_ceilings: Optional[Dict[str, float]] = None,
+        metric_weights: Optional[Dict[str, float]] = None,
+        tradeoff_tolerance: float = 0.0,
     ) -> Dict[str, Any]:
         hib = higher_is_better or {}
         floors = invariant_floors or {}
@@ -897,6 +1081,14 @@ class EvosymbexLoop:
             else:
                 regressed.append(k)
 
+        composite_delta = 0.0
+        if metric_weights:
+            for k, w in metric_weights.items():
+                if k in baseline and k in observed:
+                    is_hib = hib[k] if k in hib else (not any(tok in k.lower() for tok in _LOWER_IS_BETTER_TOKENS))
+                    delta = float(observed[k]) - float(baseline[k])
+                    composite_delta += float(w) * (delta if is_hib else -delta)
+
         primary_improved: List[str] = []
         primary_regressed: List[str] = []
         secondary_improved: List[str] = []
@@ -918,12 +1110,21 @@ class EvosymbexLoop:
             primary_regressed = [k for k in regressed if k in primary_set]
             secondary_improved = [k for k in improved if k not in primary_set]
             secondary_tradeoffs = [k for k in regressed if k not in primary_set]
+            tol = max(0.0, float(tradeoff_tolerance))
+            within_tol = bool(primary_regressed) and all(
+                abs(float(observed[k]) - float(baseline[k])) <= tol + 1e-9
+                for k in primary_regressed
+            )
             if all_violations:
                 eligible = False
                 decision_reason = f"INVARIANT_OR_CEILING_VIOLATION:{len(all_violations)}"
             elif primary_regressed:
-                eligible = False
-                decision_reason = f"PRIMARY_REGRESSED:{primary_regressed}"
+                if metric_weights and within_tol and composite_delta > 1e-6:
+                    eligible = True
+                    decision_reason = f"COMPOSITE_FRONTIER_IMPROVED:{round(composite_delta, 4)}"
+                else:
+                    eligible = False
+                    decision_reason = f"PRIMARY_REGRESSED:{primary_regressed}"
             elif primary_improved:
                 eligible = True
                 decision_reason = (
@@ -955,6 +1156,7 @@ class EvosymbexLoop:
             "secondary_improved": secondary_improved,
             "secondary_tradeoffs": secondary_tradeoffs,
             "decision_reason": decision_reason,
+            "composite_delta": round(composite_delta, 6),
             "streamlining_improved_metrics": compact_imp,
             "improvement_score": round(score, 6),
         }
@@ -1036,6 +1238,8 @@ class EvosymbexLoop:
             invariant_floors=eff_floors,
             primary_metrics=proposal.primary_metrics,
             invariant_ceilings=proposal.invariant_ceilings,
+            metric_weights=proposal.metric_weights,
+            tradeoff_tolerance=proposal.tradeoff_tolerance,
         )
         decision = "ACCEPT_RETAIN" if ev["eligible"] else "REJECT_ROLLBACK"
         rb_exec = False
@@ -1077,6 +1281,23 @@ class EvosymbexLoop:
                 record_proposer_pass=False,
             )
 
+        frontier_axes = list(proposal.primary_metrics or ())
+        if proposal.metric_weights:
+            for wk in proposal.metric_weights:
+                if wk not in frontier_axes:
+                    frontier_axes.append(wk)
+        if not ev["invariant_violations"] and frontier_axes:
+            frontier_now = self.ledger.update_pareto_frontier(
+                p_class,
+                attempt_id,
+                proposal.title,
+                observed,
+                frontier_axes,
+                higher_is_better=proposal.higher_is_better,
+            )
+        else:
+            frontier_now = self.ledger.get_pareto_frontier(p_class)
+
         return self._seal({
             "success": True,
             "decision": decision,
@@ -1098,6 +1319,8 @@ class EvosymbexLoop:
             "secondary_improved": ev["secondary_improved"],
             "secondary_tradeoffs": ev["secondary_tradeoffs"],
             "decision_reason": ev["decision_reason"],
+            "composite_delta": ev["composite_delta"],
+            "pareto_frontier_size": len(frontier_now),
             "baseline_target_bytes": base_bytes,
             "observed_target_bytes": obs_bytes,
             "streamlining_delta_bytes": delta_bytes,

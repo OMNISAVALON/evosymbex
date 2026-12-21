@@ -120,6 +120,12 @@ Code generation and model iteration now move faster than human review. Most self
 | **2. Genome Streamlining** | When two valid proposals tie on verified quality, Pareto selection breaks ties in favor of the **smaller byte footprint**. |
 | **3. Multi-Model Symbiotic Rounds** | Competing proposals run from the exact same untouched baseline with byte-exact rollback between trials. The winner commits, valid runner-ups become **`ALTERNATIVE_OUTRANKED`** lessons, and failing candidates become **`REJECT_ROLLBACK`** dead-end cards so no future model repeats them. |
 
+### New in `v1.3.0` (Full-Scale Evolution)
+- **4-Tier Composite Frontier Governance (`metric_weights`, `tradeoff_tolerance`):** accepts verified multi-axis gains (`COMPOSITE_FRONTIER_IMPROVED`) as long as every hard anti-forgetting floor and budget ceiling passes.
+- **`ParetoFrontierArchive` (`EvosymbexLedger.update_pareto_frontier`):** keeps the non-dominated set of trade-off champions (e.g., *Pass Champion* alongside *Retention Champion*) sealed with `AGLS-432-Phi`.
+- **`AdaptiveRecipeSynthesizer v1.3.0`:** Golden-Section LR bracketing (`lr_floor` / `lr_ceiling` with $\Phi = 0.618$), proportional `category_weights`, persistent failure tracking, and **2-phase Explore → Consolidate** polishing with `weight_decay` & `max_grad_norm`.
+- **`BoundaryMembrane v1.3.0`:** adds 4 behavioral anti-evasion detectors (`DYNAMIC_BUILTIN_EVASION`, `ENCODED_PAYLOAD_EXECUTION`, `HIDDEN_NETWORK_EXFILTRATION`, `AI_UI_HIJACK_OVERLAY`).
+
 ### New in `v1.1.0`
 - **`EvosymbexLoop.run_subtractive_simplification_pass(...)`** — trims complexity step by step until the first invariant failure, rolling back cleanly to the minimal working boundary.
 - **`EvosymbexLoop.run_ablation_matrix(...)`** — evaluates each candidate patch in isolation and combined, flagging dead-weight components with zero residual disk mutation.
