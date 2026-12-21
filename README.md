@@ -76,9 +76,27 @@ python3 -B evosymbex.py --version
 | **Subtractive simplification (steps 9–10)** | over-trimmed to `0%` | **`MINIMAL_WORKING_BOUNDARY_FOUND` (`-23 B`, `45 B` valid)** |
 | **Isolated ablation matrix** | none | **`1/1` dead-weight patch caught (`zero_residual_disk_mutation=True`)** |
 
-### Live GPU Proof (Google Colab A100 / L4)
+### Live GPU Proof (Google Colab)
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_gpu_proof.ipynb)
+
+#### Verified Live Run: `microsoft/bitnet-b1.58-2B-4T-bf16` on `NVIDIA L4` (`Evosymbex v1.2.1`)
+
+Head-to-head run on the frozen 48-task suite (`benchmarks/llm_holdout_suite.jsonl`, `seed=42`, `peak VRAM = 9.3 GB`, `runtime = 2292.98s`). Signed receipt: [bitnet_1_58_2b_l4_proof_results.json](benchmarks/results/bitnet_1_58_2b_l4_proof_results.json) (`AGLS-432-Phi`: `f9e7d3063f3ed1cba0dd69c2b8ffaff232d0b672ed21654845336f5f7e247b1a`).
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/bitnet_1_58_2b_l4_proof_chart.png" alt="Evosymbex v1.2.1 vs Naive on microsoft/bitnet-b1.58-2B-4T-bf16 (NVIDIA L4)" width="100%">
+</p>
+
+| Metric (`24` holdout tasks, `seed=42`) | Base Gen-0 | Naive Blind (`6` runs) | `Evosymbex v1.2.1` (`6` runs) |
+| :--- | :---: | :---: | :---: |
+| **Total holdout tasks passed (`code+JSON+RU/UA/CS/EN`)** | `14 / 24 (58.3%)` | `16 / 24 (66.7%)` | **`17 / 24 (70.8%)`** |
+| **Primary `holdout_pass_rate` (`code+JSON`)** | `58.82%` | `70.59%` *(crashed to `47.06%` on R2)* | **`70.59%` (`+11.77%`, `0` collapses)** |
+| **Strict JSON schema (`json_pass_rate`)** | `85.71%` | `71.43%` *(`-14.28%` regression)* | **`85.71%` (`+14.28%` vs Naive)** |
+| **Multilingual retention (`RU/UA/CS/EN`)** | `57.14%` | `57.14%` *(crashed to `28.57%` on R2)* | **`71.43%` (`+14.29%` anti-forgetting)** |
+| **Code pass (`code_pass_rate`)** | `40.0%` | `70.0%` | **`60.0%` (`+20.0%` vs Base)** |
+| **AST invariant survival** | `80.0%` | `100.0%` | **`90.0%` (`+10.0%` vs Base)** |
+| **Peak VRAM / Adapter footprint** | `— / 0 KB` | `9.3 GB / 101.3 MB` | **`9.3 GB / 101.3 MB` (`0` errors)** |
 
 Reproducible head-to-head notebook pitting **Naive Greedy Tuning** against **`EvosymbexLoop` (`v1.2.1`, baseline-anchored floors + underfit-aware `AdaptiveRecipeSynthesizer` + zero-duplicate rollback exploration + single-host `rslora` with exact LoRA weight rollback & batched KV-cache eval)** across two frozen **48-task suites** (`24` `train_pool` + `24` `holdout_eval`, RU/UA/CS/EN):
 - `benchmarks/llm_holdout_suite.jsonl` — default suite for compact `2B` models (`BITNET_1_58_2B`, `QWEN3_5_2B`).
