@@ -120,6 +120,12 @@ Code generation and model iteration now move faster than human review. Most self
 | **2. Genome Streamlining** | When two valid proposals tie on verified quality, Pareto selection breaks ties in favor of the **smaller byte footprint**. |
 | **3. Multi-Model Symbiotic Rounds** | Competing proposals run from the exact same untouched baseline with byte-exact rollback between trials. The winner commits, valid runner-ups become **`ALTERNATIVE_OUTRANKED`** lessons, and failing candidates become **`REJECT_ROLLBACK`** dead-end cards so no future model repeats them. |
 
+### New in `v1.4.0` (Volumetric Balance & Orthogonal Expansion — `ЗОМ-432`)
+- **`VolumetricBalanceField` (Law X):** measures multi-dimensional capability growth via **AM–GM geometric volume** $V_{\text{geo}} = \left(\prod u_i\right)^{1/n}$, harmonic weakest-axis bound $H_{\text{bal}}$, **Gini polarization index** $G$ (detects "mirror-pan splits" where one axis surges while another collapses), and normalized Shannon effective dimensionality $D_{\text{eff}}$.
+- **Anti-Skew & Orthogonal Expansion Governance:** setting `max_skew_increase` rejects narrow-spike regressions (`DIMENSIONAL_SKEW_SPLIT`); opening a new verified dimension ($\ge 0.5$ normalized, zero regressions) is recognized as `ORTHOGONAL_DIMENSION_EXPANDED` rather than being discarded for falling outside an old flat rubric.
+- **`AdaptiveRecipeSynthesizer` 5th Phase (`expand_dimension`):** when stagnation (`stagnant_rounds >= 2`) or a polarization split (`split_detected`) occurs, shifts along the Golden Ratio ($\Phi$) into a `cross_dimensional_synthesis` bridge between the strongest and weakest axes while respecting the safe `lr_bracket` ceiling.
+- **New CLI subcommand (`balance`):** `evosymbex balance --metrics '{"a":0.99,"b":0.05}' --baseline '{"a":0.5,"b":0.5}'` (alias: `esx balance`, optional `--fail-on-split`).
+
 ### New in `v1.3.0` (Full-Scale Evolution)
 - **4-Tier Composite Frontier Governance (`metric_weights`, `tradeoff_tolerance`):** accepts verified multi-axis gains (`COMPOSITE_FRONTIER_IMPROVED`) as long as every hard anti-forgetting floor and budget ceiling passes.
 - **`ParetoFrontierArchive` (`EvosymbexLedger.update_pareto_frontier`):** keeps the non-dominated set of trade-off champions (e.g., *Pass Champion* alongside *Retention Champion*) sealed with `AGLS-432-Phi`.
@@ -144,6 +150,7 @@ Code generation and model iteration now move faster than human review. Most self
 | Preview without touching disk | `evosymbex decide --repo . --proposal p.json --verifier-cmd "python -B verify.py" --dry-run` | `esx decide --repo . --proposal p.json --verifier-cmd "python -B verify.py" --dry-run` |
 | Multi-model competitive round | `evosymbex round --repo . --proposals a.json b.json --verifier-cmd "python -B verify.py"` | `esx round --repo . --proposals a.json b.json --verifier-cmd "python -B verify.py"` |
 | Built-in 5-trit LUT benchmark + proof | `evosymbex benchmark-tmac --rows 128 --cols 80 --repeats 3 --run-evolution-proof` | `esx benchmark-tmac --rows 128 --cols 80 --repeats 3 --run-evolution-proof` |
+| Volumetric balance & anti-skew audit | `evosymbex balance --metrics '{"a":0.7,"b":0.65}' --baseline '{"a":0.5,"b":0.5}'` | `esx balance --metrics '{"a":0.7,"b":0.65}' --baseline '{"a":0.5,"b":0.5}'` |
 
 ### Exit Codes
 

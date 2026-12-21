@@ -132,9 +132,9 @@ class TestEvosymbexStandalone(unittest.TestCase):
             target.write_text("BASE\n", encoding="utf-8")
 
             loop = EvosymbexLoop(repo, state_dir=root / "state")
-            self.assertEqual(len(loop.list_organelles()), 6)
-            loop.register_organelle(OrganelleSpec("custom_verifier", "verifier", "ext.py", "Custom check"))
             self.assertEqual(len(loop.list_organelles()), 7)
+            loop.register_organelle(OrganelleSpec("custom_verifier", "verifier", "ext.py", "Custom check"))
+            self.assertEqual(len(loop.list_organelles()), 8)
 
             def measure(rp: Path) -> dict[str, float]:
                 t = (rp / "engine.txt").read_text(encoding="utf-8")
@@ -323,7 +323,7 @@ class TestEvosymbexStandalone(unittest.TestCase):
         import json as _json
         from evosymbex import AdaptiveRecipeSynthesizer
 
-        self.assertEqual(evosymbex.__version__, "1.3.0")
+        self.assertEqual(evosymbex.__version__, "1.4.0")
         with tempfile.TemporaryDirectory() as tmpd:
             root = Path(tmpd)
             repo = root / "repo"
@@ -565,6 +565,122 @@ class TestEvosymbexStandalone(unittest.TestCase):
             led.update_pareto_frontier("pc", "c4", "Super", {"pass_rate": 0.82, "retention": 0.72}, axes, higher_is_better=hib)
             f2 = led.get_pareto_frontier("pc")
             self.assertEqual([x["candidate_id"] for x in f2], ["c4"])
+
+    def test_12_v14_volumetric_balance_anti_skew_and_creative_expansion(self) -> None:
+        from evosymbex import AdaptiveRecipeSynthesizer, VolumetricBalanceField
+
+        # 1. Mirror-pan split: arithmetic mean rises (0.50 -> 0.52), AM-GM volume collapses, Gini spikes
+        split = VolumetricBalanceField.compare_transition(
+            {"logic": 0.50, "empathy": 0.50},
+            {"logic": 0.99, "empathy": 0.05},
+        )
+        self.assertTrue(split["split_detected"])
+        self.assertEqual(split["holistic_verdict"], "MIRROR_CHASM_SPLIT")
+        self.assertGreater(split["arithmetic_delta"], 0.0)
+        self.assertLess(split["volume_delta"], -0.20)
+        self.assertGreater(split["gini_delta"], 0.35)
+        self.assertEqual(len(split["agls_432_seal"]), 64)
+
+        # 2. Balanced multi-axis expansion
+        omni = VolumetricBalanceField.compare_transition(
+            {"logic": 0.50, "empathy": 0.50},
+            {"logic": 0.68, "empathy": 0.65},
+        )
+        self.assertFalse(omni["split_detected"])
+        self.assertEqual(omni["holistic_verdict"], "OMNI_VOLUMETRIC_EXPANSION")
+        self.assertGreater(omni["volume_delta"], 0.14)
+
+        # 3. Enforced anti-skew rollback, balanced accept & orthogonal dimension expansion in EvosymbexLoop
+        with tempfile.TemporaryDirectory() as tmpd:
+            repo = Path(tmpd) / "repo"
+            repo.mkdir()
+            state_file = repo / "mode.txt"
+            state_file.write_text("BASE", encoding="utf-8")
+            loop = EvosymbexLoop(repo, state_dir=Path(tmpd) / "state")
+
+            def _measure_vol(rp: Path) -> dict[str, float]:
+                m = (rp / "mode.txt").read_text(encoding="utf-8")
+                if m == "SPIKE":
+                    return {"logic": 0.99, "empathy": 0.05}
+                if m == "BALANCED":
+                    return {"logic": 0.68, "empathy": 0.65}
+                if m == "ORTHO":
+                    return {"logic": 0.68, "empathy": 0.65, "creative_synthesis": 0.85}
+                return {"logic": 0.50, "empathy": 0.50}
+
+            r_spike = loop.run_cycle(
+                EvolutionProposal(
+                    "vol", "Narrow spike", "skew test", "", {"mode.txt": "SPIKE"},
+                    primary_metrics=("logic",),
+                    max_skew_increase=0.10,
+                ),
+                measure_fn=_measure_vol,
+            )
+            self.assertEqual(r_spike["decision"], "REJECT_ROLLBACK")
+            self.assertIn("DIMENSIONAL_SKEW_SPLIT", r_spike["decision_reason"])
+            self.assertTrue(r_spike["rollback_verified"])
+            self.assertEqual(state_file.read_text(encoding="utf-8"), "BASE")
+
+            r_bal = loop.run_cycle(
+                EvolutionProposal(
+                    "vol", "Balanced growth", "omni", "", {"mode.txt": "BALANCED"},
+                    max_skew_increase=0.10,
+                ),
+                measure_fn=_measure_vol,
+            )
+            self.assertEqual(r_bal["decision"], "ACCEPT_RETAIN")
+            self.assertEqual(r_bal["volumetric_balance"]["holistic_verdict"], "OMNI_VOLUMETRIC_EXPANSION")
+
+            r_ortho = loop.run_cycle(
+                EvolutionProposal(
+                    "vol", "Open new creative dimension", "expand", "", {"mode.txt": "ORTHO"},
+                    max_skew_increase=0.10,
+                    allow_orthogonal_expansion=True,
+                ),
+                measure_fn=_measure_vol,
+            )
+            self.assertEqual(r_ortho["decision"], "ACCEPT_RETAIN")
+            self.assertIn("ORTHOGONAL_DIMENSION_EXPANDED", r_ortho["decision_reason"])
+            self.assertEqual(r_ortho["volumetric_balance"]["new_dimensions"], ["creative_synthesis"])
+
+        # 4. AdaptiveRecipeSynthesizer enters 5th creative phase 'expand_dimension' and respects lr_ceiling
+        diag = {"worst_category": "code_invariant", "fail_rates": {"code_invariant": 0.4, "json_schema": 0.1}, "invariant_failures": 0, "retention_risk": False}
+        rec_stag = AdaptiveRecipeSynthesizer.synthesize_next_recipe(
+            {"lr": 3.0e-4, "r": 16, "steps": 30}, diag, None, "vol", 4,
+            total_rounds=10, stagnant_rounds=2, lr_bracket={"lr_floor": None, "lr_ceiling": 2.2e-4},
+            volumetric_balance=omni,
+        )
+        self.assertEqual(rec_stag["phase"], "expand_dimension")
+        self.assertTrue(rec_stag["creative_expansion"])
+        self.assertGreaterEqual(len(rec_stag["orthogonal_bridge"]), 1)
+        self.assertLessEqual(rec_stag["lr"], 2.2e-4 + 1e-9)
+
+        rec_split = AdaptiveRecipeSynthesizer.synthesize_next_recipe(
+            {"lr": 2.0e-4, "r": 16, "steps": 30}, diag, None, "vol", 3,
+            total_rounds=10, stagnant_rounds=0, volumetric_balance=split,
+        )
+        self.assertEqual(rec_split["phase"], "expand_dimension")
+        self.assertTrue(rec_split["creative_expansion"])
+        self.assertEqual(rec_split["orthogonal_bridge"], ["logic", "empathy"])
+
+        # 5. CLI subcommand 'balance'
+        cli = PKG_DIR / "evosymbex.py"
+        env = dict(os.environ)
+        env["PYTHONUTF8"] = "1"
+        env["PYTHONIOENCODING"] = "utf-8"
+        proc = subprocess.run(
+            [
+                sys.executable, "-B", str(cli), "balance",
+                "--baseline", json.dumps({"a": 0.5, "b": 0.5}),
+                "--metrics", json.dumps({"a": 0.99, "b": 0.05}),
+                "--fail-on-split",
+            ],
+            capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        self.assertEqual(proc.returncode, 2, msg=proc.stderr + proc.stdout)
+        cli_json = json.loads(proc.stdout)
+        self.assertTrue(cli_json["split_detected"])
+        self.assertEqual(cli_json["holistic_verdict"], "MIRROR_CHASM_SPLIT")
 
 
 if __name__ == "__main__":

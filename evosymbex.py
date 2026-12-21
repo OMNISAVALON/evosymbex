@@ -34,7 +34,7 @@ import uuid
 import zlib
 
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 SCHEMA_ID = "evosymbex.loop.v1"
 ORIGIN_TAG = "OMNISAVALON"
 
@@ -53,6 +53,10 @@ _LOWER_IS_BETTER_TOKENS: Tuple[str, ...] = (
 _COMPACT_TOKENS: Tuple[str, ...] = (
     "size", "bytes", "loc", "lines", "deps", "dependencies", "complexity", "footprint", "bloat",
 )
+_PURE_RESOURCE_AXES: frozenset[str] = frozenset({
+    "adapter_kb", "avg_output_tokens", "size_bytes", "packed_bytes", "bytes",
+})
+_VOL_LOWER_BAD_TOKENS: Tuple[str, ...] = _LOWER_IS_BETTER_TOKENS + ("tokens", "adapter_kb")
 
 
 def _rotl64(val: int, shift: int) -> int:
@@ -172,6 +176,205 @@ class EvolutionProposal:
     metadata: Dict[str, Any] = field(default_factory=dict)
     metric_weights: Optional[Dict[str, float]] = None
     tradeoff_tolerance: float = 0.0
+    max_skew_increase: Optional[float] = None
+    allow_orthogonal_expansion: bool = True
+
+
+class VolumetricBalanceField:
+    """
+    Multi-dimensional Volumetric Balance Field (Law X / ЗОМ-432):
+    computes AM-GM geometric capability volume, harmonic weakest-axis bound,
+    Gini polarization/split index, Shannon effective dimensionality, and
+    detects orthogonal expansion into newly opened verified dimensions.
+    """
+
+    @staticmethod
+    def profile(
+        metrics: Dict[str, float],
+        *,
+        higher_is_better: Optional[Dict[str, bool]] = None,
+        axes: Optional[Sequence[str]] = None,
+        reference_scales: Optional[Dict[str, float]] = None,
+    ) -> Dict[str, Any]:
+        eps = 1e-6
+        hib = higher_is_better or {}
+        selected_axes = [
+            str(k)
+            for k in (axes if axes is not None else sorted(metrics.keys()))
+            if str(k) in metrics
+        ]
+        if not selected_axes:
+            empty_out: Dict[str, Any] = {
+                "dimension_count": 0,
+                "axes": [],
+                "normalized": {},
+                "arithmetic_mean": 0.0,
+                "geometric_volume": 0.0,
+                "harmonic_balance": 0.0,
+                "gini_skew": 0.0,
+                "effective_dimensionality": 0.0,
+                "holistic_volume": 0.0,
+                "weakest_axis": "",
+                "strongest_axis": "",
+            }
+            empty_out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(empty_out).encode("utf-8"))
+            return empty_out
+
+        normalized: Dict[str, float] = {}
+        vals: List[float] = []
+        for k in selected_axes:
+            v = float(metrics[k])
+            is_hib = hib[k] if k in hib else (not any(tok in k.lower() for tok in _VOL_LOWER_BAD_TOKENS))
+            if reference_scales and k in reference_scales:
+                ref_s = float(reference_scales[k])
+            elif is_hib:
+                ref_s = 1.0 if 0.0 <= abs(v) <= 1.0 else (100.0 if abs(v) <= 100.0 else max(abs(v), 1.0))
+            else:
+                ref_s = max(abs(v), 1.0)
+            if is_hib:
+                u = max(eps, min(1.0, v / max(ref_s, eps)))
+            else:
+                u = max(eps, min(1.0, 1.0 / (1.0 + max(0.0, v) / max(ref_s, eps))))
+            normalized[k] = round(u, 6)
+            vals.append(u)
+
+        n = len(vals)
+        sum_u = sum(vals)
+        arith = sum_u / float(n)
+        geo = math.exp(sum(math.log(max(u, eps)) for u in vals) / float(n))
+        harm = float(n) / sum(1.0 / max(u, eps) for u in vals)
+        if n <= 1:
+            gini = 0.0
+            eff_dim = 1.0
+        else:
+            abs_diff_sum = 0.0
+            for ui in vals:
+                for uj in vals:
+                    abs_diff_sum += abs(ui - uj)
+            gini = max(0.0, min(1.0, abs_diff_sum / (2.0 * float(n * n) * max(arith, eps))))
+            entropy = 0.0
+            denom_p = max(sum_u, eps)
+            for u in vals:
+                p = u / denom_p
+                if p > 0.0:
+                    entropy -= p * math.log(max(p, eps))
+            eff_dim = max(0.0, min(1.0, entropy / math.log(float(n))))
+
+        holistic = geo * (1.0 - gini)
+        weakest_axis = min(selected_axes, key=lambda k: (normalized[k], k))
+        strongest_axis = max(selected_axes, key=lambda k: (normalized[k], k))
+        out: Dict[str, Any] = {
+            "dimension_count": n,
+            "axes": selected_axes,
+            "normalized": normalized,
+            "arithmetic_mean": round(arith, 6),
+            "geometric_volume": round(geo, 6),
+            "harmonic_balance": round(harm, 6),
+            "gini_skew": round(gini, 6),
+            "effective_dimensionality": round(eff_dim, 6),
+            "holistic_volume": round(holistic, 6),
+            "weakest_axis": weakest_axis,
+            "strongest_axis": strongest_axis,
+        }
+        out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
+        return out
+
+    @staticmethod
+    def compare_transition(
+        baseline: Dict[str, float],
+        observed: Dict[str, float],
+        *,
+        higher_is_better: Optional[Dict[str, bool]] = None,
+        axes: Optional[Sequence[str]] = None,
+        skew_alert_threshold: float = 0.08,
+    ) -> Dict[str, Any]:
+        hib = higher_is_better or {}
+        new_dimensions = sorted(k for k in observed if k not in baseline)
+        if axes is not None:
+            shared_axes = [str(k) for k in axes if str(k) in baseline and str(k) in observed]
+        else:
+            shared_axes = sorted(k for k in baseline if k in observed)
+        if not shared_axes:
+            shared_axes = sorted(k for k in baseline if k in observed)
+
+        scales: Dict[str, float] = {}
+        for k in shared_axes + new_dimensions:
+            is_hib = hib[k] if k in hib else (not any(tok in k.lower() for tok in _VOL_LOWER_BAD_TOKENS))
+            b_abs = abs(float(baseline.get(k, 0.0)))
+            o_abs = abs(float(observed.get(k, 0.0)))
+            mx = max(b_abs, o_abs)
+            if is_hib:
+                scales[k] = 1.0 if mx <= 1.0 else (100.0 if mx <= 100.0 else max(mx, 1.0))
+            else:
+                scales[k] = max(mx, 1.0)
+
+        base_prof = VolumetricBalanceField.profile(
+            baseline,
+            higher_is_better=hib,
+            axes=shared_axes,
+            reference_scales=scales,
+        )
+        obs_shared_prof = VolumetricBalanceField.profile(
+            observed,
+            higher_is_better=hib,
+            axes=shared_axes,
+            reference_scales=scales,
+        )
+        obs_full_prof = VolumetricBalanceField.profile(
+            observed,
+            higher_is_better=hib,
+            axes=shared_axes + new_dimensions,
+            reference_scales=scales,
+        )
+        # Strip inner seals from nested profiles for compact transition receipt
+        base_clean = {k: v for k, v in base_prof.items() if k != "agls_432_seal"}
+        obs_clean = {k: v for k, v in obs_full_prof.items() if k != "agls_432_seal"}
+
+        arithmetic_delta = round(obs_shared_prof["arithmetic_mean"] - base_prof["arithmetic_mean"], 6)
+        volume_delta = round(obs_shared_prof["geometric_volume"] - base_prof["geometric_volume"], 6)
+        harmonic_delta = round(obs_shared_prof["harmonic_balance"] - base_prof["harmonic_balance"], 6)
+        gini_delta = round(obs_shared_prof["gini_skew"] - base_prof["gini_skew"], 6)
+        holistic_delta = round(obs_shared_prof["holistic_volume"] - base_prof["holistic_volume"], 6)
+
+        split_detected = bool(
+            (gini_delta > float(skew_alert_threshold) and volume_delta < -1e-6)
+            or (obs_shared_prof["gini_skew"] > 0.28 and gini_delta > 0.05 and harmonic_delta < -1e-6)
+        )
+        if split_detected:
+            verdict = "MIRROR_CHASM_SPLIT"
+        elif new_dimensions and volume_delta >= -1e-6:
+            verdict = "ORTHOGONAL_DIMENSION_OPENED"
+        elif volume_delta > 1e-6 and gini_delta <= 0.02:
+            verdict = "OMNI_VOLUMETRIC_EXPANSION"
+        elif gini_delta < -0.02 and harmonic_delta > 1e-6:
+            verdict = "REBALANCED_HARMONY"
+        elif arithmetic_delta > 1e-6 and volume_delta <= 0.0:
+            verdict = "NARROW_DRIFT"
+        else:
+            verdict = "STEADY_EQUILIBRIUM"
+
+        out: Dict[str, Any] = {
+            "shared_axes": shared_axes,
+            "new_dimensions": new_dimensions,
+            "baseline_profile": base_clean,
+            "observed_profile": obs_clean,
+            "baseline_volume": base_prof["geometric_volume"],
+            "observed_volume": obs_shared_prof["geometric_volume"],
+            "arithmetic_delta": arithmetic_delta,
+            "volume_delta": volume_delta,
+            "harmonic_delta": harmonic_delta,
+            "baseline_gini": base_prof["gini_skew"],
+            "observed_gini": obs_shared_prof["gini_skew"],
+            "gini_delta": gini_delta,
+            "effective_dimensionality": obs_full_prof["effective_dimensionality"],
+            "holistic_delta": holistic_delta,
+            "weakest_axis": obs_full_prof["weakest_axis"],
+            "strongest_axis": obs_full_prof["strongest_axis"],
+            "split_detected": split_detected,
+            "holistic_verdict": verdict,
+        }
+        out["agls_432_seal"] = agls_432_phi_hex(_canonical_json(out).encode("utf-8"))
+        return out
 
 
 class BoundaryMembrane:
@@ -792,8 +995,10 @@ class AdaptiveRecipeSynthesizer:
         tried_fingerprints: Optional[Sequence[str]] = None,
         total_rounds: int = 6,
         lr_bracket: Optional[Dict[str, Optional[float]]] = None,
+        stagnant_rounds: int = 0,
+        volumetric_balance: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        """Synthesizes an adaptive curriculum with Golden-Section LR bracketing & 2-phase consolidation."""
+        """Synthesizes an adaptive curriculum with Golden-Section LR bracketing, orthogonal expansion & consolidation."""
         tried_set = set(tried_fingerprints or ())
         base_lr = float(current_recipe.get("lr", 1.5e-4))
         base_r = int(current_recipe.get("r", 16))
@@ -842,6 +1047,14 @@ class AdaptiveRecipeSynthesizer:
             and not underfit
             and not (inv_regressed or ret_regressed)
         )
+        vb_split = bool((volumetric_balance or {}).get("split_detected", False))
+        is_expand_dimension = (
+            (not is_consolidation)
+            and (not (inv_regressed or ret_regressed or last_verifier_error))
+            and (not underfit)
+            and (int(stagnant_rounds) >= 2 or vb_split)
+        )
+        orthogonal_bridge: List[str] = []
 
         if is_consolidation:
             phase = "consolidate"
@@ -872,6 +1085,27 @@ class AdaptiveRecipeSynthesizer:
             r = max(16, base_r)
             steps = min(48, max(36, base_steps + 12))
             reasons.append(f"boosted LR and steps after underfitting (loss={round(float(raw_loss), 3)})")
+        elif is_expand_dimension:
+            phase = "expand_dimension"
+            focus_cat = "cross_dimensional_synthesis"
+            strongest_ax = str((volumetric_balance or {}).get("strongest_axis") or "")
+            weakest_ax = str((volumetric_balance or {}).get("weakest_axis") or "")
+            if (not strongest_ax or not weakest_ax) and isinstance(diagnosis.get("fail_rates"), dict) and diagnosis["fail_rates"]:
+                fr_map = diagnosis["fail_rates"]
+                strongest_ax = strongest_ax or min(fr_map.items(), key=lambda kv: (kv[1], kv[0]))[0]
+                weakest_ax = weakest_ax or max(fr_map.items(), key=lambda kv: (kv[1], kv[0]))[0]
+            for ax in (strongest_ax, weakest_ax):
+                if ax and ax not in orthogonal_bridge:
+                    orthogonal_bridge.append(ax)
+            lr = round(min(4.8e-4, max(8.0e-5, base_lr * (0.618034 if round_index % 2 == 0 else 1.326))), 7)
+            r = max(16, base_r)
+            steps = min(44, max(28, base_steps + 4))
+            replay_ratio = max(replay_ratio, 0.35)
+            weight_decay = 0.015
+            max_grad_norm = 0.85
+            warmup_ratio = 0.10
+            trigger_lbl = "mirror-pan skew split" if vb_split else f"{int(stagnant_rounds)} stagnant rounds"
+            reasons.append(f"orthogonal creative expansion after {trigger_lbl}; bridge={orthogonal_bridge or ['balanced']}")
         elif last_rejected:
             phase = "explore"
             lr = round(min(5.5e-4, max(4.0e-5, base_lr * (1.35 if round_index % 2 == 1 else 0.72))), 7)
@@ -925,6 +1159,8 @@ class AdaptiveRecipeSynthesizer:
                 "max_grad_norm": max_grad_norm,
                 "warmup_ratio": warmup_ratio,
                 "lr_bracket": dict(bracket),
+                "creative_expansion": phase == "expand_dimension",
+                "orthogonal_bridge": list(orthogonal_bridge),
                 "mix": f"adaptive:{focus_cat}:rp{int(round(replay_ratio * 100))}",
                 "rationale": "; ".join(reasons) if reasons else "adaptive progression",
             }
@@ -961,6 +1197,7 @@ class EvosymbexLoop:
             OrganelleSpec("agls_432_seal", "seal", "evosymbex.agls_432_phi_hex", "256-bit deterministic integrity seal"),
             OrganelleSpec("tmac_5trit", "compression", "evosymbex.Ternary5TritTMAC", "1.6 bit/trit packing & zero-multiply LUT"),
             OrganelleSpec("adaptive_curriculum", "proposer", "evosymbex.AdaptiveRecipeSynthesizer", "Failure-driven active curriculum with >=30% anti-forgetting replay"),
+            OrganelleSpec("volumetric_balance", "balance", "evosymbex.VolumetricBalanceField", "AM-GM geometric volume, Gini anti-skew & orthogonal expansion compass (Law X)"),
         ):
             self._organelles[spec.organelle_id] = spec
 
@@ -1038,6 +1275,24 @@ class EvosymbexLoop:
         return True
 
     @staticmethod
+    def _select_balance_axes(
+        baseline: Dict[str, float],
+        *,
+        primary_metrics: Optional[Sequence[str]] = None,
+        metric_weights: Optional[Dict[str, float]] = None,
+    ) -> List[str]:
+        ordered: List[str] = [
+            str(k)
+            for k in sorted(baseline.keys())
+            if str(k) not in _PURE_RESOURCE_AXES
+        ]
+        for k in list(primary_metrics or ()) + list((metric_weights or {}).keys()):
+            sk = str(k)
+            if sk not in _PURE_RESOURCE_AXES and sk not in ordered:
+                ordered.append(sk)
+        return ordered if ordered else sorted(str(k) for k in baseline.keys())
+
+    @staticmethod
     def _evaluate_pareto(
         baseline: Dict[str, float],
         observed: Dict[str, float],
@@ -1048,6 +1303,8 @@ class EvosymbexLoop:
         invariant_ceilings: Optional[Dict[str, float]] = None,
         metric_weights: Optional[Dict[str, float]] = None,
         tradeoff_tolerance: float = 0.0,
+        max_skew_increase: Optional[float] = None,
+        allow_orthogonal_expansion: bool = True,
     ) -> Dict[str, Any]:
         hib = higher_is_better or {}
         floors = invariant_floors or {}
@@ -1143,6 +1400,31 @@ class EvosymbexLoop:
                     else "NO_IMPROVEMENT"
                 )
 
+        bal_axes = EvosymbexLoop._select_balance_axes(
+            baseline,
+            primary_metrics=primary_metrics,
+            metric_weights=metric_weights,
+        )
+        vb = VolumetricBalanceField.compare_transition(
+            baseline,
+            observed,
+            higher_is_better=hib,
+            axes=bal_axes,
+        )
+        if max_skew_increase is not None and vb["gini_delta"] > float(max_skew_increase) + 1e-9 and vb["volume_delta"] < -1e-6:
+            eligible = False
+            decision_reason = f"DIMENSIONAL_SKEW_SPLIT:gini_delta={vb['gini_delta']},vol_delta={vb['volume_delta']}"
+        elif (
+            (not eligible)
+            and allow_orthogonal_expansion
+            and (not all_violations)
+            and (not (primary_regressed if primary_metrics is not None else regressed))
+            and vb["new_dimensions"]
+            and all(vb["observed_profile"]["normalized"].get(d, 0.0) >= 0.5 for d in vb["new_dimensions"])
+        ):
+            eligible = True
+            decision_reason = f"ORTHOGONAL_DIMENSION_EXPANDED:{vb['new_dimensions']}"
+
         compact_imp = [k for k in improved if any(tok in k.lower() for tok in _COMPACT_TOKENS)]
         return {
             "eligible": eligible,
@@ -1157,6 +1439,7 @@ class EvosymbexLoop:
             "secondary_tradeoffs": secondary_tradeoffs,
             "decision_reason": decision_reason,
             "composite_delta": round(composite_delta, 6),
+            "volumetric_balance": vb,
             "streamlining_improved_metrics": compact_imp,
             "improvement_score": round(score, 6),
         }
@@ -1240,6 +1523,8 @@ class EvosymbexLoop:
             invariant_ceilings=proposal.invariant_ceilings,
             metric_weights=proposal.metric_weights,
             tradeoff_tolerance=proposal.tradeoff_tolerance,
+            max_skew_increase=proposal.max_skew_increase,
+            allow_orthogonal_expansion=proposal.allow_orthogonal_expansion,
         )
         decision = "ACCEPT_RETAIN" if ev["eligible"] else "REJECT_ROLLBACK"
         rb_exec = False
@@ -1320,6 +1605,7 @@ class EvosymbexLoop:
             "secondary_tradeoffs": ev["secondary_tradeoffs"],
             "decision_reason": ev["decision_reason"],
             "composite_delta": ev["composite_delta"],
+            "volumetric_balance": ev["volumetric_balance"],
             "pareto_frontier_size": len(frontier_now),
             "baseline_target_bytes": base_bytes,
             "observed_target_bytes": obs_bytes,
@@ -1733,6 +2019,12 @@ def _load_proposal(path: Path) -> EvolutionProposal:
         verifier_id=str(raw.get("verifier_id") or raw.get("verifier_model_id") or "external_cli_verifier"),
         higher_is_better=raw.get("higher_is_better"),
         invariant_floors=raw.get("invariant_floors"),
+        primary_metrics=raw.get("primary_metrics"),
+        invariant_ceilings=raw.get("invariant_ceilings"),
+        metric_weights=raw.get("metric_weights"),
+        tradeoff_tolerance=float(raw.get("tradeoff_tolerance", 0.0)),
+        max_skew_increase=(float(raw["max_skew_increase"]) if raw.get("max_skew_increase") is not None else None),
+        allow_orthogonal_expansion=bool(raw.get("allow_orthogonal_expansion", True)),
         metadata=dict(raw.get("metadata") or {}),
     )
 
@@ -1875,6 +2167,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_bm.add_argument("--cols", type=int, default=80)
     p_bm.add_argument("--repeats", type=int, default=3)
     p_bm.add_argument("--run-evolution-proof", action="store_true")
+
+    p_bal = sub.add_parser("balance", help="Measure volumetric balance, Gini skew & orthogonal expansion (Law X)")
+    p_bal.add_argument("--metrics", required=True, help="JSON object of metric values")
+    p_bal.add_argument("--baseline", default="", help="Optional JSON object of baseline metric values")
+    p_bal.add_argument("--skew-threshold", type=float, default=0.08)
+    p_bal.add_argument("--fail-on-split", action="store_true")
     return parser
 
 
@@ -1916,6 +2214,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.run_evolution_proof:
             out["evolution_proof"] = _run_tmac_proof(rows=args.rows, cols=args.cols, repeats=args.repeats)
         print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+
+    if cmd == "balance":
+        cur_m = {str(k): float(v) for k, v in json.loads(args.metrics).items()}
+        if args.baseline.strip():
+            base_m = {str(k): float(v) for k, v in json.loads(args.baseline).items()}
+            res = VolumetricBalanceField.compare_transition(
+                base_m,
+                cur_m,
+                skew_alert_threshold=float(args.skew_threshold),
+            )
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            if args.fail_on_split and res.get("split_detected"):
+                return 2
+            return 0
+        prof = VolumetricBalanceField.profile(cur_m)
+        print(json.dumps(prof, ensure_ascii=False, indent=2))
         return 0
 
     return 1

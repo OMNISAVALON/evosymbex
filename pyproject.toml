@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evosymbex"
-version = "1.3.0"
+version = "1.4.0"
 description = "Zero-dependency verifiable symbiotic evolution loop for any AI model or codebase: clean-membrane organelles, Pareto selection with genome streamlining tie-breaks, Git-free instant rollback, anti-amnesia dead-end memory, multi-model competitive rounds, and built-in 5-trit T-MAC benchmark."
 readme = "README.md"
 license = {text = "Apache-2.0"}
