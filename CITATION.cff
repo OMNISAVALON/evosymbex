@@ -4,8 +4,8 @@ title: "Evosymbex: Zero-Dependency Verifiable Symbiotic Evolution Loop (evosymbe
 authors:
   - family-names: "Dietochevskyi"
     given-names: "Ihor"
-version: "1.1.0"
-doi: "10.5281/zenodo.25447573"
-date-released: "2026-12-20"
+version: "1.4.1"
+doi: "10.5281/zenodo.25640681"
+date-released: "2026-12-25"
 url: "https://github.com/OMNISAVALON/evosymbex"
 license: "Apache-2.0"

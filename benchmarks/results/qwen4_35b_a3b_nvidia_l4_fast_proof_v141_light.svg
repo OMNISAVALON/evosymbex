@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="840" viewBox="0 0 1440 840">
+  <defs>
+    <radialGradient id="bgGlow" cx="26%" cy="52%" r="58%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F6F3EC"/>
+      <stop offset="100%" stop-color="#ECE7DC"/>
+    </radialGradient>
+    <radialGradient id="compassHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#118A50" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#118A50" stop-opacity="0.0"/>
+    </radialGradient>
+    <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8C6719"/>
+      <stop offset="50%" stop-color="#C99E3D"/>
+      <stop offset="100%" stop-color="#A37B24"/>
+    </linearGradient>
+    <style>
+      .font { font-family: 'Segoe UI', 'Inter', -apple-system, sans-serif; }
+      .eyebrow { font-size: 10.5px; letter-spacing: 2.5px; fill: #946D1B; font-weight: 600; }
+      .heroTitle { font-size: 28px; font-weight: 600; fill: #12151C; letter-spacing: 0.4px; }
+      .sub { font-size: 12px; fill: #4A5366; }
+      .zoneTitle { font-size: 10.8px; letter-spacing: 2.1px; fill: #946D1B; font-weight: 600; }
+      .axisLabel { font-size: 10.5px; letter-spacing: 1.3px; fill: #1E2430; font-weight: 600; }
+      .axisVal { font-size: 12px; fill: #0E7F49; font-weight: 600; }
+      .metricBig { font-size: 32px; font-weight: 600; fill: #8F6815; letter-spacing: -0.6px; }
+      .metricMed { font-size: 21px; font-weight: 600; fill: #12151C; }
+      .mono { font-family: 'Cascadia Mono', 'Consolas', monospace; font-size: 10.8px; fill: #495264; }
+      .fine { font-size: 10.8px; fill: #5B6475; }
+      .chartNote { font-size: 10.5px; font-weight: 600; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="840" fill="url(#bgGlow)"/>
+
+  <!-- Open editorial crosshair grid (NO Web2 boxed cards) -->
+  <line x1="726" y1="114" x2="726" y2="768" stroke="#9E7826" stroke-opacity="0.28" stroke-width="1"/>
+  <line x1="766" y1="468" x2="1386" y2="468" stroke="#9E7826" stroke-opacity="0.28" stroke-width="1"/>
+  <circle cx="368.0" cy="448.0" r="295" fill="url(#compassHalo)"/>
+
+  <!-- Top Editorial Masthead -->
+  <text x="54" y="54" class="font eyebrow">OMNISAVALON  /  EVOSYMBEX v1.4.1  /  WEB8 OPTICAL TELEMETRY</text>
+  <text x="54" y="88" class="font heroTitle">Qwen/Qwen4-35B-A3B — Volumetric Proof (NVIDIA L4)</text>
+  <text x="1386" y="54" text-anchor="end" class="font mono">FAST_PROOF  •  84.1 min  •  21.44/22.03 GB VRAM  •  AGLS-432-Phi</text>
+  <text x="1386" y="84" text-anchor="end" class="font fine">Deterministic vector plate rendered directly from signed JSON receipt</text>
+  <line x1="54" y1="108" x2="1386" y2="108" stroke="#9E7826" stroke-opacity="0.40" stroke-width="1"/>
+
+  <!-- ZONE I: HOROLOGICAL 5-AXIS VOLUMETRIC COMPASS -->
+  <text x="54" y="142" class="font zoneTitle">I. VOLUMETRIC COMPASS  —  BASE GEN-0  VS  NAIVE  VS  EVOSYMBEX</text>
+
+  <circle cx="368.0" cy="448.0" r="200.0" fill="none" stroke="#9E7826" stroke-opacity="0.40" stroke-width="1"/>
+  <circle cx="368.0" cy="448.0" r="150.0" fill="none" stroke="#9E7826" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 6"/>
+  <circle cx="368.0" cy="448.0" r="100.0" fill="none" stroke="#9E7826" stroke-opacity="0.18" stroke-width="1"/>
+  <circle cx="368.0" cy="448.0" r="50.0" fill="none" stroke="#C83E3E" stroke-opacity="0.24" stroke-width="1" stroke-dasharray="2 4"/>
+
+  <line x1="368.0" y1="244.0" x2="368.0" y2="232.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="386.2" y1="239.8" x2="386.6" y2="235.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="404.3" y1="242.2" x2="405.0" y2="238.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="422.1" y1="246.1" x2="423.1" y2="242.3" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="439.5" y1="251.6" x2="440.9" y2="247.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="456.3" y1="258.6" x2="458.0" y2="255.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="470.0" y1="271.3" x2="476.0" y2="260.9" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="487.9" y1="276.8" x2="490.2" y2="273.5" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="502.3" y1="287.9" x2="504.9" y2="284.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="515.8" y1="300.2" x2="518.6" y2="297.4" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="528.1" y1="313.7" x2="531.2" y2="311.1" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="539.2" y1="328.1" x2="542.5" y2="325.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="544.7" y1="346.0" x2="555.1" y2="340.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="557.4" y1="359.7" x2="561.0" y2="358.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="564.4" y1="376.5" x2="568.2" y2="375.1" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="569.9" y1="393.9" x2="573.7" y2="392.9" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="573.8" y1="411.7" x2="577.8" y2="411.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="576.2" y1="429.8" x2="580.2" y2="429.4" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="572.0" y1="448.0" x2="584.0" y2="448.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="576.2" y1="466.2" x2="580.2" y2="466.6" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="573.8" y1="484.3" x2="577.8" y2="485.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="569.9" y1="502.1" x2="573.7" y2="503.1" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="564.4" y1="519.5" x2="568.2" y2="520.9" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="557.4" y1="536.3" x2="561.0" y2="538.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="544.7" y1="550.0" x2="555.1" y2="556.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="539.2" y1="567.9" x2="542.5" y2="570.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="528.1" y1="582.3" x2="531.2" y2="584.9" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="515.8" y1="595.8" x2="518.6" y2="598.6" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="502.3" y1="608.1" x2="504.9" y2="611.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="487.9" y1="619.2" x2="490.2" y2="622.5" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="470.0" y1="624.7" x2="476.0" y2="635.1" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="456.3" y1="637.4" x2="458.0" y2="641.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="439.5" y1="644.4" x2="440.9" y2="648.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="422.1" y1="649.9" x2="423.1" y2="653.7" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="404.3" y1="653.8" x2="405.0" y2="657.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="386.2" y1="656.2" x2="386.6" y2="660.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="368.0" y1="652.0" x2="368.0" y2="664.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="349.8" y1="656.2" x2="349.4" y2="660.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="331.7" y1="653.8" x2="331.0" y2="657.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="313.9" y1="649.9" x2="312.9" y2="653.7" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="296.5" y1="644.4" x2="295.1" y2="648.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="279.7" y1="637.4" x2="278.0" y2="641.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="266.0" y1="624.7" x2="260.0" y2="635.1" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="248.1" y1="619.2" x2="245.8" y2="622.5" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="233.7" y1="608.1" x2="231.1" y2="611.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="220.2" y1="595.8" x2="217.4" y2="598.6" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="207.9" y1="582.3" x2="204.8" y2="584.9" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="196.8" y1="567.9" x2="193.5" y2="570.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="191.3" y1="550.0" x2="180.9" y2="556.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="178.6" y1="536.3" x2="175.0" y2="538.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="171.6" y1="519.5" x2="167.8" y2="520.9" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="166.1" y1="502.1" x2="162.3" y2="503.1" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="162.2" y1="484.3" x2="158.2" y2="485.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="159.8" y1="466.2" x2="155.8" y2="466.6" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="164.0" y1="448.0" x2="152.0" y2="448.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="159.8" y1="429.8" x2="155.8" y2="429.4" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="162.2" y1="411.7" x2="158.2" y2="411.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="166.1" y1="393.9" x2="162.3" y2="392.9" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="171.6" y1="376.5" x2="167.8" y2="375.1" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="178.6" y1="359.7" x2="175.0" y2="358.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="191.3" y1="346.0" x2="180.9" y2="340.0" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="196.8" y1="328.1" x2="193.5" y2="325.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="207.9" y1="313.7" x2="204.8" y2="311.1" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="220.2" y1="300.2" x2="217.4" y2="297.4" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="233.7" y1="287.9" x2="231.1" y2="284.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="248.1" y1="276.8" x2="245.8" y2="273.5" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="266.0" y1="271.3" x2="260.0" y2="260.9" stroke="#9E7826" stroke-opacity="0.52" stroke-width="1.2"/><line x1="279.7" y1="258.6" x2="278.0" y2="255.0" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="296.5" y1="251.6" x2="295.1" y2="247.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="313.9" y1="246.1" x2="312.9" y2="242.3" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="331.7" y1="242.2" x2="331.0" y2="238.2" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/><line x1="349.8" y1="239.8" x2="349.4" y2="235.8" stroke="#9E7826" stroke-opacity="0.20" stroke-width="0.9"/>
+
+  <!-- Overlaid 3 polygons -->
+  <polygon points="368.0,365.6 387.0,441.8 468.8,586.7 344.5,480.4 205.0,395.0" fill="#667085" fill-opacity="0.08" stroke="#667085" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <polygon points="368.0,436.2 368.0,448.0 384.8,471.1 262.2,593.6 286.5,421.5" fill="#C83E3E" fill-opacity="0.16" stroke="#C83E3E" stroke-width="1.9"/>
+  <polygon points="368.0,283.3 520.2,398.6 468.8,586.7 250.4,609.8 177.8,386.2" fill="#0E7F49" fill-opacity="0.13" stroke="#0E7F49" stroke-width="2.4"/>
+
+  <line x1="368.0" y1="448.0" x2="368.0" y2="248.0" stroke="#9E7826" stroke-opacity="0.22" stroke-width="1"/><circle cx="368.0" cy="283.3" r="4.2" fill="#0E7F49"/><circle cx="368.0" cy="283.3" r="9.0" fill="none" stroke="#0E7F49" stroke-opacity="0.34" stroke-width="1"/><line x1="368.0" y1="448.0" x2="558.2" y2="386.2" stroke="#9E7826" stroke-opacity="0.22" stroke-width="1"/><circle cx="520.2" cy="398.6" r="4.2" fill="#0E7F49"/><circle cx="520.2" cy="398.6" r="9.0" fill="none" stroke="#0E7F49" stroke-opacity="0.34" stroke-width="1"/><line x1="368.0" y1="448.0" x2="485.6" y2="609.8" stroke="#9E7826" stroke-opacity="0.22" stroke-width="1"/><circle cx="468.8" cy="586.7" r="4.2" fill="#0E7F49"/><circle cx="468.8" cy="586.7" r="9.0" fill="none" stroke="#0E7F49" stroke-opacity="0.34" stroke-width="1"/><line x1="368.0" y1="448.0" x2="250.4" y2="609.8" stroke="#9E7826" stroke-opacity="0.22" stroke-width="1"/><circle cx="250.4" cy="609.8" r="4.2" fill="#0E7F49"/><circle cx="250.4" cy="609.8" r="9.0" fill="none" stroke="#0E7F49" stroke-opacity="0.34" stroke-width="1"/><line x1="368.0" y1="448.0" x2="177.8" y2="386.2" stroke="#9E7826" stroke-opacity="0.22" stroke-width="1"/><circle cx="177.8" cy="386.2" r="4.2" fill="#0E7F49"/><circle cx="177.8" cy="386.2" r="9.0" fill="none" stroke="#0E7F49" stroke-opacity="0.34" stroke-width="1"/>
+
+  <circle cx="368.0" cy="448.0" r="5.2" fill="#F8F5EE" stroke="#A37B24" stroke-width="1.5"/>
+  <circle cx="368.0" cy="448.0" r="1.9" fill="#C99E3D"/>
+
+  <text x="368.0" y="200.0" text-anchor="middle" class="font axisLabel">HOLDOUT PASS</text><text x="368.0" y="217.0" text-anchor="middle" class="font axisVal">82.35% <tspan fill="#5B6475" font-weight="500">vs 5.88%</tspan></text><text x="586.0" y="376.0" text-anchor="start" class="font axisLabel">CODE PASS</text><text x="586.0" y="393.0" text-anchor="start" class="font axisVal">80% <tspan fill="#5B6475" font-weight="500">vs 0%</tspan></text><text x="510.0" y="636.0" text-anchor="start" class="font axisLabel">JSON PASS</text><text x="510.0" y="653.0" text-anchor="start" class="font axisVal">85.71% <tspan fill="#5B6475" font-weight="500">vs 14.29%</tspan></text><text x="226.0" y="636.0" text-anchor="end" class="font axisLabel">INVARIANTS</text><text x="226.0" y="653.0" text-anchor="end" class="font axisVal">100% <tspan fill="#5B6475" font-weight="500">vs 90%</tspan></text><text x="150.0" y="376.0" text-anchor="end" class="font axisLabel">RETENTION</text><text x="150.0" y="393.0" text-anchor="end" class="font axisVal">100% <tspan fill="#5B6475" font-weight="500">vs 42.86%</tspan></text>
+
+  <!-- Zone I Legend & Readout (two clean spacious lines) -->
+  <line x1="54" y1="730" x2="692" y2="730" stroke="#D8D0C0" stroke-width="1"/>
+  <circle cx="194" cy="749" r="4" fill="#0E7F49"/>
+  <text x="205" y="753" class="font fine" fill="#2B3342">Evosymbex v1.4.1</text>
+  <line x1="322" y1="749" x2="342" y2="749" stroke="#667085" stroke-width="1.8" stroke-dasharray="4 3"/>
+  <text x="350" y="753" class="font fine" fill="#2B3342">Base Gen-0</text>
+  <circle cx="436" cy="749" r="4" fill="#C83E3E"/>
+  <text x="447" y="753" class="font fine" fill="#2B3342">Naive Blind</text>
+  <text x="368" y="775" text-anchor="middle" class="font mono" fill="#946D1B">V_geo 0.360 → 0.892  •  Gini 0.358 → 0.0515 (7× flatter)</text>
+
+  <!-- ZONE II: CONCENTRIC ORBITAL VOLUMETRIC GAUGE -->
+  <text x="766" y="142" class="font zoneTitle">II. LAW X VOLUMETRIC GAUGE  —  HOLISTIC BALANCE</text>
+
+  <circle cx="912.0" cy="300.0" r="127" fill="none" stroke="#9E7826" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="2 8"/>
+  <circle cx="912.0" cy="300.0" r="112" fill="none" stroke="#DDD6C8" stroke-width="10"/>
+  <circle cx="912.0" cy="300.0" r="87" fill="none" stroke="#DDD6C8" stroke-width="9"/>
+  <circle cx="912.0" cy="300.0" r="62" fill="none" stroke="#DDD6C8" stroke-width="9"/>
+
+  <path d="M 912.0 188.0 A 112.0 112.0 0 1 1 819.8 236.4" fill="none" stroke="url(#goldStroke)" stroke-width="10.5" stroke-linecap="round"/>
+  <path d="M 912.0 213.0 A 87.0 87.0 0 1 1 910.4 213.0" fill="none" stroke="#0E7F49" stroke-width="9.0" stroke-linecap="round"/>
+  <path d="M 912.0 238.0 A 62.0 62.0 0 1 1 871.9 252.7" fill="none" stroke="#5C6D8A" stroke-width="9.0" stroke-linecap="round"/>
+
+  <text x="912.0" y="298.0" text-anchor="middle" class="font metricBig">3.66×</text>
+  <text x="912.0" y="319.0" text-anchor="middle" class="font eyebrow" style="font-size:9px;letter-spacing:1.7px;">HOLISTIC VOL</text>
+  <text x="912.0" y="456.0" text-anchor="middle" class="font fine">
+    <tspan fill="#A37B24">■ Ω 0.846</tspan>  ·  <tspan fill="#0E7F49">■ D_eff 0.997</tspan>  ·  <tspan fill="#5C6D8A">■ H 0.888</tspan>
+  </text>
+
+  <!-- Right-side Typographic Ledger -->
+  <text x="1086" y="198" class="font mono">HOLISTIC VOLUME Ω  =  V_geo(1 - G)</text>
+  <text x="1086" y="222" class="font metricMed">0.231 → 0.846  <tspan style="font-size:14px;fill:#0E7F49;">×3.66</tspan></text>
+  <line x1="1086" y1="238" x2="1386" y2="238" stroke="#D8D0C0"/>
+
+  <text x="1086" y="264" class="font mono">HARMONIC FLOOR H  (WEAKEST AXIS)</text>
+  <text x="1086" y="288" class="font metricMed">0.253 → 0.888  <tspan style="font-size:14px;fill:#0E7F49;">×3.51</tspan></text>
+  <line x1="1086" y1="304" x2="1386" y2="304" stroke="#D8D0C0"/>
+
+  <text x="1086" y="330" class="font mono" fill="#946D1B">POLARIZATION GINI G  (SKEW)</text>
+  <text x="1086" y="354" class="font metricMed" fill="#8F6815">0.358 → 0.0515  <tspan style="font-size:14px;fill:#0E7F49;">7× flatter</tspan></text>
+  <line x1="1086" y1="370" x2="1386" y2="370" stroke="#D8D0C0"/>
+
+  <text x="1086" y="396" class="font mono">RECIPROCITY  •  OUTPUT COMPACTNESS</text>
+  <text x="1086" y="420" class="font metricMed">0.888  <tspan style="font-size:13.5px;fill:#4A5366;font-weight:500;">40.1 → 34.6 tok (-13.7%)</tspan></text>
+
+  <!-- ZONE III: ROUND-BY-ROUND TRAJECTORY -->
+  <text x="766" y="498" class="font zoneTitle">III. ROUND TRAJECTORY  —  HOLDOUT &amp; LAW X DYNAMICS</text>
+  <text x="766" y="520" class="font sub">ChronoVault rollback stops split; <tspan fill="#0E7F49" font-weight="600">expand_dimension</tspan> seals 100% invariants &amp; retention</text>
+
+  <line x1="812.0" y1="712.0" x2="1354.0" y2="712.0" stroke="#CFC6B4" stroke-opacity="0.80" stroke-width="1"/><text x="802.0" y="716.0" text-anchor="end" class="font fine">0%</text><line x1="812.0" y1="634.0" x2="1354.0" y2="634.0" stroke="#CFC6B4" stroke-opacity="0.80" stroke-width="1" stroke-dasharray="3 5"/><text x="802.0" y="638.0" text-anchor="end" class="font fine">50%</text><line x1="812.0" y1="556.0" x2="1354.0" y2="556.0" stroke="#CFC6B4" stroke-opacity="0.80" stroke-width="1"/><text x="802.0" y="560.0" text-anchor="end" class="font fine">100%</text>
+  <line x1="812.0" y1="556.0" x2="812.0" y2="712.0" stroke="#CFC6B4" stroke-opacity="0.35" stroke-width="1"/><text x="812.0" y="732.0" text-anchor="middle" class="font mono">Gen-0</text><line x1="947.5" y1="556.0" x2="947.5" y2="712.0" stroke="#CFC6B4" stroke-opacity="0.35" stroke-width="1"/><text x="947.5" y="732.0" text-anchor="middle" class="font mono">R1</text><line x1="1083.0" y1="556.0" x2="1083.0" y2="712.0" stroke="#CFC6B4" stroke-opacity="0.35" stroke-width="1"/><text x="1083.0" y="732.0" text-anchor="middle" class="font mono">R2</text><line x1="1218.5" y1="556.0" x2="1218.5" y2="712.0" stroke="#CFC6B4" stroke-opacity="0.35" stroke-width="1"/><text x="1218.5" y="732.0" text-anchor="middle" class="font mono">R3</text><line x1="1354.0" y1="556.0" x2="1354.0" y2="712.0" stroke="#CFC6B4" stroke-opacity="0.35" stroke-width="1"/><text x="1354.0" y="732.0" text-anchor="middle" class="font mono">R4</text>
+
+  <polyline points="812.0,647.8 947.5,592.7 1083.0,638.6 1218.5,620.2 1354.0,702.8" fill="none" stroke="#C83E3E" stroke-opacity="0.82" stroke-width="2.0" stroke-dasharray="5 4"/>
+  <polyline points="812.0,647.8 947.5,583.5 1083.0,583.5 1218.5,583.5 1354.0,583.5" fill="none" stroke="#0E7F49" stroke-width="2.6"/>
+
+  <circle cx="812.0" cy="647.8" r="4.0" fill="#667085"/>
+  <text x="820.0" y="665.8" text-anchor="start" class="font chartNote" fill="#667085">41.18%</text>
+
+  <circle cx="947.5" cy="583.5" r="9" fill="none" stroke="#0E7F49" stroke-opacity="0.40" stroke-width="1"/><circle cx="947.5" cy="583.5" r="4.8" fill="#0E7F49"/><text x="947.5" y="567.5" text-anchor="middle" class="font chartNote" fill="#0E7F49">R1 82.35% accept</text><line x1="1083.0" y1="625.2" x2="1083.0" y2="654.6" stroke="#B57614" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="2 2"/><circle cx="1083.0" cy="620.2" r="4.6" fill="#F8F5EE" stroke="#B57614" stroke-width="1.8"/><text x="1083.0" y="666.6" text-anchor="middle" class="font chartNote" fill="#B57614">R2 split → rollback</text><line x1="1218.5" y1="597.7" x2="1218.5" y2="636.2" stroke="#C99E3D" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="2 2"/><circle cx="1218.5" cy="592.7" r="4.6" fill="#F8F5EE" stroke="#C99E3D" stroke-width="1.8"/><text x="1198.5" y="648.2" text-anchor="middle" class="font chartNote" fill="#946D1B">R3 expand probe</text><circle cx="1354.0" cy="583.5" r="11" fill="none" stroke="#C99E3D" stroke-opacity="0.65" stroke-width="1.3"/><circle cx="1354.0" cy="583.5" r="5.2" fill="#0E7F49"/><text x="1346.0" y="567.5" text-anchor="end" class="font chartNote" fill="#0E7F49">R4 expand · 100% inv</text>
+  <circle cx="1354.0" cy="702.8" r="4.2" fill="#C83E3E"/><text x="1344.0" y="706.8" text-anchor="end" class="font chartNote" fill="#C83E3E">5.88% collapse</text>
+
+  <!-- Zone III Legend -->
+  <line x1="812" y1="758" x2="834" y2="758" stroke="#0E7F49" stroke-width="2.5"/>
+  <text x="842" y="762" class="font fine" fill="#2B3342">Evosymbex champion</text>
+  <circle cx="988" cy="758" r="4" fill="#F8F5EE" stroke="#B57614" stroke-width="1.8"/>
+  <text x="999" y="762" class="font fine" fill="#2B3342">Rejected probe / rollback</text>
+  <line x1="1170" y1="758" x2="1192" y2="758" stroke="#C83E3E" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="1200" y="762" class="font fine" fill="#2B3342">Naive blind trajectory</text>
+
+  <!-- Bottom hairline footer -->
+  <line x1="54" y1="792" x2="1386" y2="792" stroke="#9E7826" stroke-opacity="0.28" stroke-width="1"/>
+  <text x="54" y="818" class="font mono">Seal AGLS-432-Phi: b976bf7b959fb02b49c80f42…  •  benchmark_is_complete_truth: false (Law X)</text>
+  <text x="1386" y="818" text-anchor="end" class="font mono">Apache-2.0  •  OMNISAVALON / Evosymbex  •  NVIDIA L4 (21.44 / 22.03 GB)</text>
+</svg>

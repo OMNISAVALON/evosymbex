@@ -1,8 +1,8 @@
 {
-  "title": "Evosymbex: Zero-Dependency Verifiable Symbiotic Evolution Loop for AI Models & Codebases (v1.1.0)",
+  "title": "Evosymbex: Zero-Dependency Verifiable Symbiotic Evolution Loop for AI Models & Codebases (v1.4.1)",
   "upload_type": "software",
-  "publication_date": "2026-12-20",
-  "version": "1.1.0",
+  "publication_date": "2026-12-25",
+  "version": "1.4.1",
   "license": "apache-2.0",
   "creators": [
     {
@@ -10,16 +10,18 @@
       "affiliation": "OMNISAVALON (Prague, Czech Republic)"
     }
   ],
-  "description": "Zero-dependency verifiable symbiotic evolution loop (dual CLI: evosymbex / esx) implementing clean-membrane organelle registration, Pareto selection with genome streamlining tie-breaks, Git-free instant byte-exact rollback (ChronoVault), persistent anti-amnesia dead-end memory, multi-model competitive rounds, AGLS-432-Phi harmonic integrity seals, and a built-in 5-trit (1.6 bit/trit) T-MAC LUT benchmark.",
+  "description": "Zero-dependency verifiable symbiotic evolution loop (dual CLI: evosymbex / esx) implementing Law X Volumetric Balance (geometric volume, Gini skew, harmonic balance, effective dimensionality, temporal horizon, sovereign reciprocity, and benchmark non-finality), BoundaryMembrane immune checks (including SOVEREIGNTY_STRIP_EXPLOITATION), Pareto frontier selection, ChronoVault instant rollback, adaptive expand_dimension synthesis, AGLS-432-Phi integrity seals, and dual live NVIDIA L4 proofs: Qwen/Qwen4-35B-A3B (82.35% vs 5.88% naive, 100% invariants & retention) and microsoft/bitnet-b1.58-2B-4T-bf16 (76.47% vs 58.82% naive, -44.0% output tokens).",
   "access_right": "open",
   "keywords": [
     "symbiotic-evolution",
+    "volumetric-balance",
     "ai-agents",
     "multi-model",
     "pareto-selection",
     "rollback",
     "verification",
-    "t-mac",
+    "qwen4",
+    "bitnet",
     "ternary",
     "zero-dependency",
     "OMNISAVALON",
@@ -27,12 +29,12 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/OMNISAVALON/evosymbex/releases/tag/v1.1.0",
+      "identifier": "https://github.com/OMNISAVALON/evosymbex/releases/tag/v1.4.1",
       "relation": "isSupplementTo",
       "resource_type": "software"
     },
     {
-      "identifier": "https://pypi.org/project/evosymbex/1.1.0/",
+      "identifier": "https://pypi.org/project/evosymbex/1.4.1/",
       "relation": "isIdenticalTo",
       "resource_type": "software"
     },

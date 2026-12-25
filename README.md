@@ -26,7 +26,7 @@
   <a href="https://github.com/OMNISAVALON/evosymbex/actions/workflows/publish-pypi.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-42D68A?style=flat-square&labelColor=12151C" alt="CI"></a>
   <a href="https://pypi.org/project/evosymbex/"><img src="https://img.shields.io/badge/Python-3.10%2B-EAE6DC?style=flat-square&labelColor=12151C" alt="Python 3.10+"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-C9A24E?style=flat-square&labelColor=12151C" alt="Apache-2.0"></a>
-  <a href="https://doi.org/10.5281/zenodo.25447573"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25447573-6E788C?style=flat-square&labelColor=12151C" alt="Zenodo DOI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25640681"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25640681-6E788C?style=flat-square&labelColor=12151C" alt="Zenodo DOI"></a>
   <img src="https://img.shields.io/badge/Dependencies-0-118A50?style=flat-square&labelColor=12151C" alt="Zero Dependencies">
   <a href="https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_gpu_proof.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
 </p>
@@ -80,7 +80,49 @@ python3 -B evosymbex.py --version
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/OMNISAVALON/evosymbex/blob/main/notebooks/evosymbex_colab_gpu_proof.ipynb)
 
-#### Verified Live Run: `microsoft/bitnet-b1.58-2B-4T-bf16` on `NVIDIA L4` (`Evosymbex v1.2.1`)
+#### 1. `Qwen/Qwen4-35B-A3B` on `NVIDIA L4` (`Evosymbex v1.4.1`, `FAST_PROOF`, `4` rounds)
+
+Flagship-hard suite (`benchmarks/llm_flagship_hard_suite.jsonl`, `seed=42`, `Apache-2.0`, peak **`21.44 / 22.03 GB VRAM`**, `runtime = 5048.51s` / `84.1 min`, `0` errors). Signed receipt: [qwen4_35b_a3b_nvidia_l4_fast_proof_v141.json](benchmarks/results/qwen4_35b_a3b_nvidia_l4_fast_proof_v141.json) (`AGLS-432-Phi`: `b976bf7b959fb02b…`).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/qwen4_35b_a3b_nvidia_l4_fast_proof_v141_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/qwen4_35b_a3b_nvidia_l4_fast_proof_v141_light.svg">
+    <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/qwen4_35b_a3b_nvidia_l4_fast_proof_v141_light.svg" alt="Evosymbex v1.4.1 vs Naive on Qwen/Qwen4-35B-A3B (NVIDIA L4)" width="100%">
+  </picture>
+</p>
+
+| Metric (`24` holdout tasks, `seed=42`) | Base Gen-0 | Naive Blind (`4` runs) | **`Evosymbex v1.4.1` (`4` runs)** |
+| :--- | :---: | :---: | :---: |
+| **`holdout_pass_rate`** | `41.18%` | `5.88%` *(collapsed)* | **`82.35%`** *(`+76.47%` vs Naive)* |
+| **`code_pass_rate`** | `10.0%` | `0.0%` *(zeroed)* | **`80.0%`** *(`×8.0` vs Base)* |
+| **`json_pass_rate`** | `85.71%` | `14.29%` | **`85.71%`** *(held)* |
+| **`invariant_survival_rate`** | `20.0%` | `90.0%` | **`100.0%`** *(`expand_dimension` R4)* |
+| **`retention_general_score`** | `85.71%` | `42.86%` *(forgetting)* | **`100.0%`** *(`+14.29%` vs Base)* |
+| **Volumetric Balance (`ЗОМ-432`)** | Ω `0.231` / G `0.358` | — | **Ω `0.846` (`×3.66`) / G `0.0515` (`7×` flatter)** |
+
+#### 2. `microsoft/bitnet-b1.58-2B-4T-bf16` on `NVIDIA L4` (`Evosymbex v1.4.1`, `FULL_EVOLUTION`, `10` rounds)
+
+Native 1.58-bit ternary suite (`benchmarks/llm_holdout_suite.jsonl`, `seed=42`, `MIT`, peak **`9.24 / 22.03 GB VRAM`**, `runtime = 3828.76s` / `63.8 min`, `0` errors). Signed receipt: [bitnet_1_58_2b_nvidia_l4_full_evolution_v141.json](benchmarks/results/bitnet_1_58_2b_nvidia_l4_full_evolution_v141.json) (`AGLS-432-Phi`: `2a6078da5287685e…`).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/bitnet_1_58_2b_nvidia_l4_full_evolution_v141_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/bitnet_1_58_2b_nvidia_l4_full_evolution_v141_light.svg">
+    <img src="https://raw.githubusercontent.com/OMNISAVALON/evosymbex/main/benchmarks/results/bitnet_1_58_2b_nvidia_l4_full_evolution_v141_light.svg" alt="Evosymbex v1.4.1 vs Naive on microsoft/bitnet-b1.58-2B-4T-bf16 (NVIDIA L4)" width="100%">
+  </picture>
+</p>
+
+| Metric (`24` holdout tasks, `seed=42`) | Base Gen-0 | Naive Blind (`10` runs) | **`Evosymbex v1.4.1` (`10` runs)** |
+| :--- | :---: | :---: | :---: |
+| **`holdout_pass_rate`** | `58.82%` | `58.82%` *(dipped to `35.29%`)* | **`76.47%`** *(`+17.65%` vs Base & Naive)* |
+| **`code_pass_rate`** | `40.0%` | `40.0%` | **`70.0%`** *(`+30.0%`)* |
+| **`json_pass_rate`** | `85.71%` | `85.71%` *(dipped to `14.29%`)* | **`85.71%`** *(stable)* |
+| **`invariant_survival_rate`** | `80.0%` | `100.0%` | **`100.0%`** |
+| **`retention_general_score`** | `57.14%` | `57.14%` *(dipped to `42.86%`)* | **`57.14%`** *(`0` forgetting; R1 Pareto `71.43%`)* |
+| **Output length / Vol Balance** | `30.42 tok` / Ω `0.533` | `16.38 tok` | **`17.04 tok` (`-44.0%`) / Ω `0.685` (`×1.29`), G `0.1042` (`1.36×` flatter)** |
+
+#### Prior Baseline: `microsoft/bitnet-b1.58-2B-4T-bf16` on `NVIDIA L4` (`Evosymbex v1.2.1`)
 
 Head-to-head run on the frozen 48-task suite (`benchmarks/llm_holdout_suite.jsonl`, `seed=42`, `peak VRAM = 9.3 GB`, `runtime = 2292.98s`). Signed receipt: [bitnet_1_58_2b_l4_proof_results.json](benchmarks/results/bitnet_1_58_2b_l4_proof_results.json) (`AGLS-432-Phi`: `f9e7d3063f3ed1cba0dd69c2b8ffaff232d0b672ed21654845336f5f7e247b1a`).
 

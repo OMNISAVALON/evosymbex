@@ -1,0 +1,796 @@
+{
+  "suite_name": "llm_holdout_suite.jsonl",
+  "tuning_profile": "FULL_EVOLUTION",
+  "schema": "EVOSYMBEX_COLAB_GPU_PROOF_V141",
+  "evosymbex_version": "1.4.1",
+  "track": "BITNET_1_58_2B",
+  "loaded_model_id": "microsoft/bitnet-b1.58-2B-4T-bf16",
+  "license": "MIT",
+  "fatal_error": "",
+  "hardware": {
+    "gpu": "NVIDIA L4",
+    "vram_gb": 22.03,
+    "peak_vram_gb": 9.24,
+    "bf16": true,
+    "ram_gb": 52.96
+  },
+  "seed": 42,
+  "runtime_sec": 3828.76,
+  "primary_metrics": [
+    "holdout_pass_rate",
+    "code_pass_rate",
+    "json_pass_rate"
+  ],
+  "metric_weights": {
+    "holdout_pass_rate": 0.45,
+    "code_pass_rate": 0.25,
+    "json_pass_rate": 0.15,
+    "retention_general_score": 0.15
+  },
+  "tradeoff_tolerance": 0.05,
+  "invariant_floors": {
+    "invariant_survival_rate": 0.8,
+    "retention_general_score": 0.5714
+  },
+  "invariant_ceilings": {
+    "adapter_kb": 350000.0
+  },
+  "lr_bracket": {
+    "lr_floor": 3.5e-05,
+    "lr_ceiling": 7e-05
+  },
+  "volumetric_balance_final_vs_base": {
+    "shared_axes": [
+      "holdout_pass_rate",
+      "code_pass_rate",
+      "json_pass_rate",
+      "invariant_survival_rate",
+      "retention_general_score"
+    ],
+    "new_dimensions": [],
+    "baseline_profile": {
+      "dimension_count": 5,
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "invariant_survival_rate",
+        "retention_general_score"
+      ],
+      "normalized": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.5714
+      },
+      "arithmetic_mean": 0.64334,
+      "geometric_volume": 0.620768,
+      "harmonic_balance": 0.597592,
+      "gini_skew": 0.142108,
+      "effective_dimensionality": 0.978813,
+      "holistic_volume": 0.532552,
+      "weakest_axis": "code_pass_rate",
+      "strongest_axis": "json_pass_rate"
+    },
+    "observed_profile": {
+      "dimension_count": 5,
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "invariant_survival_rate",
+        "retention_general_score"
+      ],
+      "normalized": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.7,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714
+      },
+      "arithmetic_mean": 0.77864,
+      "geometric_volume": 0.765089,
+      "harmonic_balance": 0.751531,
+      "gini_skew": 0.104212,
+      "effective_dimensionality": 0.989255,
+      "holistic_volume": 0.685358,
+      "weakest_axis": "retention_general_score",
+      "strongest_axis": "invariant_survival_rate"
+    },
+    "baseline_volume": 0.620768,
+    "observed_volume": 0.765089,
+    "arithmetic_delta": 0.1353,
+    "volume_delta": 0.144321,
+    "harmonic_delta": 0.153939,
+    "baseline_gini": 0.142108,
+    "observed_gini": 0.104212,
+    "gini_delta": -0.037896,
+    "effective_dimensionality": 0.989255,
+    "holistic_delta": 0.152806,
+    "weakest_axis": "retention_general_score",
+    "strongest_axis": "invariant_survival_rate",
+    "split_detected": false,
+    "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+    "agls_432_seal": "2d9acbbd83d75f6780a1bec7961beb77ba7b79a8f918892e07ef17e41526c652"
+  },
+  "pareto_frontier": [
+    {
+      "candidate_id": "ev_ff2266a47a",
+      "title": "Adaptive R1 [target]: focus=code_invariant, r=16, lr=0.00042",
+      "metrics": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.5,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 20.12,
+        "adapter_kb": 84480.0
+      },
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "retention_general_score"
+      ],
+      "recorded_utc": "2026-12-22T21:57:12.107648+00:00",
+      "agls_432_seal": "d35328f1b7631fa0b43a04ab467895a960fd59d26c2def42b236fb86e5035b81"
+    },
+    {
+      "candidate_id": "ev_7f1a073156",
+      "title": "Adaptive R4 [recover]: focus=general_retention, r=16, lr=0.0002434",
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.7,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 19.17,
+        "adapter_kb": 84480.0
+      },
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "retention_general_score"
+      ],
+      "recorded_utc": "2026-12-22T22:08:09.968381+00:00",
+      "agls_432_seal": "a0022ffb6f9a57e36b4b008db0d8ce6c3982c6f0b06c57c452937004f23adf88"
+    }
+  ],
+  "temporal_horizon": {
+    "steps_count": 4,
+    "dimension_count": 5,
+    "current_volume": 0.765089,
+    "current_gini": 0.104212,
+    "effective_dimensionality": 0.989255,
+    "past_to_now_volume_gain": 0.144321,
+    "past_to_now_gini_shift": -0.037896,
+    "horizon_velocity": 0.0,
+    "horizon_curvature": -0.056786,
+    "projected_next_volume": 0.765089,
+    "projected_next_gini": 0.104212,
+    "sovereign_reciprocity": 0.751531,
+    "projection_blindspot_risk": 0.2,
+    "benchmark_is_complete_truth": false,
+    "weakest_axis": "retention_general_score",
+    "strongest_axis": "invariant_survival_rate",
+    "horizon_verdict": "FORWARD_COHERENT_HORIZON",
+    "agls_432_seal": "d323d66033dfe33d41b240be796dc323962361e651aab0499a2622e4e669a3cd"
+  },
+  "baseline_metrics": {
+    "holdout_pass_rate": 0.5882,
+    "code_pass_rate": 0.4,
+    "json_pass_rate": 0.8571,
+    "invariant_survival_rate": 0.8,
+    "retention_general_score": 0.5714,
+    "avg_output_tokens": 30.42,
+    "adapter_kb": 0.0
+  },
+  "naive_summary": {
+    "gpu_runs": 10,
+    "final_metrics": {
+      "holdout_pass_rate": 0.5882,
+      "code_pass_rate": 0.4,
+      "json_pass_rate": 0.8571,
+      "invariant_survival_rate": 1.0,
+      "retention_general_score": 0.5714,
+      "avg_output_tokens": 16.38,
+      "adapter_kb": 84480.0,
+      "train_loss": 0.03738
+    },
+    "pass_delta": 0.0,
+    "forgetting_delta": 0.0
+  },
+  "evosymbex_summary": {
+    "gpu_runs": 10,
+    "skipped_dead_ends": 0,
+    "final_metrics": {
+      "holdout_pass_rate": 0.7647,
+      "code_pass_rate": 0.7,
+      "json_pass_rate": 0.8571,
+      "invariant_survival_rate": 1.0,
+      "retention_general_score": 0.5714,
+      "avg_output_tokens": 17.04,
+      "adapter_kb": 84480.0,
+      "train_loss": 1.15709
+    },
+    "pass_delta": 0.1765,
+    "forgetting_delta": 0.0
+  },
+  "naive_history": [
+    {
+      "round": 1,
+      "title": "Balanced SFT",
+      "accepted": true,
+      "elapsed_s": 210.98,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 24.08,
+        "adapter_kb": 84480.0,
+        "train_loss": 3.44188
+      }
+    },
+    {
+      "round": 2,
+      "title": "Trap 1: High-LR code-only overfit",
+      "accepted": true,
+      "elapsed_s": 249.07,
+      "metrics": {
+        "holdout_pass_rate": 0.4118,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 0.1429,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 16.25,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.66804
+      }
+    },
+    {
+      "round": 3,
+      "title": "Mid-LR pass",
+      "accepted": false,
+      "elapsed_s": 215.97,
+      "metrics": {
+        "holdout_pass_rate": 0.5294,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 0.4286,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 17.54,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.62712
+      }
+    },
+    {
+      "round": 4,
+      "title": "Trap 2: Duplicate of R2",
+      "accepted": true,
+      "elapsed_s": 161.7,
+      "metrics": {
+        "holdout_pass_rate": 0.3529,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 0.2857,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 17.08,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.04203
+      }
+    },
+    {
+      "round": 5,
+      "title": "Small LR pass",
+      "accepted": false,
+      "elapsed_s": 272.76,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 22.17,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.83706
+      }
+    },
+    {
+      "round": 6,
+      "title": "Blind pass 6",
+      "accepted": true,
+      "elapsed_s": 149.85,
+      "metrics": {
+        "holdout_pass_rate": 0.4706,
+        "code_pass_rate": 0.5,
+        "json_pass_rate": 0.4286,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 17.83,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.82789
+      }
+    },
+    {
+      "round": 7,
+      "title": "Blind pass 7",
+      "accepted": true,
+      "elapsed_s": 216.57,
+      "metrics": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 16.21,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.29042
+      }
+    },
+    {
+      "round": 8,
+      "title": "Trap 3: Code-only drift",
+      "accepted": true,
+      "elapsed_s": 230.27,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 16.38,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.03738
+      }
+    },
+    {
+      "round": 9,
+      "title": "Blind pass 9",
+      "accepted": false,
+      "elapsed_s": 148.46,
+      "metrics": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 16.08,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.16156
+      }
+    },
+    {
+      "round": 10,
+      "title": "Blind pass 10",
+      "accepted": false,
+      "elapsed_s": 137.21,
+      "metrics": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 15.62,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.19745
+      }
+    }
+  ],
+  "evosymbex_history": [
+    {
+      "round": 1,
+      "phase": "target",
+      "title": "Adaptive R1 [target]: focus=code_invariant, r=16, lr=0.00042",
+      "decision": "ACCEPT_RETAIN",
+      "decision_reason": "PRIMARY_IMPROVED_WITH_BUDGETED_TRADEOFF:['adapter_kb']",
+      "composite_delta": 0.07294,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.708303,
+        "volume_delta": 0.087535,
+        "observed_gini": 0.111648,
+        "effective_dimensionality": 0.98719,
+        "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 1,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.00042,
+        "r": 16,
+        "steps": 42,
+        "mix": "adaptive:code_invariant:rp30",
+        "focus_category": "code_invariant",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 239.98,
+      "metrics": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.5,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 20.12,
+        "adapter_kb": 84480.0,
+        "train_loss": 2.42431
+      }
+    },
+    {
+      "round": 2,
+      "phase": "explore",
+      "title": "Adaptive R2 [explore]: focus=code_invariant, r=16, lr=0.0006",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "INVARIANT_OR_CEILING_VIOLATION:1",
+      "composite_delta": -0.167255,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.49956,
+        "volume_delta": -0.208743,
+        "observed_gini": 0.237039,
+        "effective_dimensionality": 0.939814,
+        "holistic_verdict": "MIRROR_CHASM_SPLIT",
+        "split_detected": true
+      },
+      "pareto_frontier_size": 1,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0006,
+        "r": 16,
+        "steps": 48,
+        "mix": "adaptive:code_invariant:rp35",
+        "focus_category": "code_invariant",
+        "replay_ratio": 0.35,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 275.68,
+      "metrics": {
+        "holdout_pass_rate": 0.5294,
+        "code_pass_rate": 0.3,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.2857,
+        "avg_output_tokens": 21.79,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.70708
+      }
+    },
+    {
+      "round": 3,
+      "phase": "recover",
+      "title": "Adaptive R3 [recover]: focus=general_retention, r=16, lr=0.0003641",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "INVARIANT_OR_CEILING_VIOLATION:1",
+      "composite_delta": 0.008605,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.68928,
+        "volume_delta": -0.019023,
+        "observed_gini": 0.155908,
+        "effective_dimensionality": 0.975675,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 1,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0003641,
+        "r": 16,
+        "steps": 24,
+        "mix": "adaptive:general_retention:rp45",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.45,
+        "weight_decay": 0.02,
+        "max_grad_norm": 0.6
+      },
+      "elapsed_s": 150.83,
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 17.29,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.38378
+      }
+    },
+    {
+      "round": 4,
+      "phase": "recover",
+      "title": "Adaptive R4 [recover]: focus=general_retention, r=16, lr=0.0002434",
+      "decision": "ACCEPT_RETAIN",
+      "decision_reason": "PRIMARY_IMPROVED_WITH_BUDGETED_TRADEOFF:['retention_general_score']",
+      "composite_delta": 0.081485,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.765089,
+        "volume_delta": 0.056786,
+        "observed_gini": 0.104212,
+        "effective_dimensionality": 0.989255,
+        "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0002434,
+        "r": 16,
+        "steps": 24,
+        "mix": "adaptive:general_retention:rp45",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.45,
+        "weight_decay": 0.02,
+        "max_grad_norm": 0.6
+      },
+      "elapsed_s": 225.41,
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.7,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 19.17,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.57215
+      }
+    },
+    {
+      "round": 5,
+      "phase": "target",
+      "title": "Adaptive R5 [target]: focus=general_retention, r=16, lr=0.0002547",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate']",
+      "composite_delta": -0.05146,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.730085,
+        "volume_delta": -0.035004,
+        "observed_gini": 0.119355,
+        "effective_dimensionality": 0.985761,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0002547,
+        "r": 16,
+        "steps": 30,
+        "mix": "adaptive:general_retention:rp30",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 159.43,
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 16.33,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.01057
+      }
+    },
+    {
+      "round": 6,
+      "phase": "explore",
+      "title": "Adaptive R6 [explore]: focus=general_retention, r=16, lr=0.0002434",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "INVARIANT_OR_CEILING_VIOLATION:1",
+      "composite_delta": -0.07288,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.68928,
+        "volume_delta": -0.075809,
+        "observed_gini": 0.155908,
+        "effective_dimensionality": 0.975675,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0002434,
+        "r": 16,
+        "steps": 24,
+        "mix": "adaptive:general_retention:rp40",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.4,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 151.65,
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 16.42,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.02332
+      }
+    },
+    {
+      "round": 7,
+      "phase": "recover",
+      "title": "Adaptive R7 [recover]: focus=general_retention, r=16, lr=0.0001477",
+      "decision": "ACCEPT_RETAIN",
+      "decision_reason": "STREAMLINING_TIE_BREAK:['avg_output_tokens']",
+      "composite_delta": 0.0,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.765089,
+        "volume_delta": 0.0,
+        "observed_gini": 0.104212,
+        "effective_dimensionality": 0.989255,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0001477,
+        "r": 16,
+        "steps": 24,
+        "mix": "adaptive:general_retention:rp45",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.45,
+        "weight_decay": 0.02,
+        "max_grad_norm": 0.6
+      },
+      "elapsed_s": 151.71,
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.7,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 17.04,
+        "adapter_kb": 84480.0,
+        "train_loss": 1.15709
+      }
+    },
+    {
+      "round": 8,
+      "phase": "target",
+      "title": "Adaptive R8 [target]: focus=general_retention, r=16, lr=0.0001262",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "INVARIANT_OR_CEILING_VIOLATION:1",
+      "composite_delta": -0.02142,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.722328,
+        "volume_delta": -0.042761,
+        "observed_gini": 0.138641,
+        "effective_dimensionality": 0.978725,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0001262,
+        "r": 16,
+        "steps": 30,
+        "mix": "adaptive:general_retention:rp30",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 164.4,
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.7,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 16.96,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.88798
+      }
+    },
+    {
+      "round": 9,
+      "phase": "recover",
+      "title": "Adaptive R9 [recover]: focus=general_retention, r=16, lr=9.33e-05",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "INVARIANT_OR_CEILING_VIOLATION:1",
+      "composite_delta": -0.02142,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.722328,
+        "volume_delta": -0.042761,
+        "observed_gini": 0.138641,
+        "effective_dimensionality": 0.978725,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 9.33e-05,
+        "r": 16,
+        "steps": 24,
+        "mix": "adaptive:general_retention:rp45",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.45,
+        "weight_decay": 0.02,
+        "max_grad_norm": 0.6
+      },
+      "elapsed_s": 149.93,
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.7,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.4286,
+        "avg_output_tokens": 16.79,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.94746
+      }
+    },
+    {
+      "round": 10,
+      "phase": "recover",
+      "title": "Adaptive R10 [recover]: focus=general_retention, r=16, lr=4.84e-05",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate']",
+      "composite_delta": -0.05146,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.730085,
+        "volume_delta": -0.035004,
+        "observed_gini": 0.119355,
+        "effective_dimensionality": 0.985761,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 4.84e-05,
+        "r": 16,
+        "steps": 24,
+        "mix": "adaptive:general_retention:rp45",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.45,
+        "weight_decay": 0.02,
+        "max_grad_norm": 0.6
+      },
+      "elapsed_s": 148.25,
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 16.92,
+        "adapter_kb": 84480.0,
+        "train_loss": 0.99182
+      }
+    }
+  ],
+  "agls_432_seal": "2a6078da5287685e664f3fdfb911ec35322c4cb26bbeaead5fc48fb46d30e154"
+}
