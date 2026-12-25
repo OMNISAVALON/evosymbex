@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/evosymbex/"><img src="https://img.shields.io/badge/PyPI-evosymbex%20v1.1.0-D9B566?style=flat-square&labelColor=12151C" alt="PyPI v1.1.0"></a>
+  <a href="https://pypi.org/project/evosymbex/"><img src="https://img.shields.io/badge/PyPI-evosymbex%20v1.4.1-D9B566?style=flat-square&labelColor=12151C" alt="PyPI v1.4.1"></a>
   <a href="https://github.com/OMNISAVALON/evosymbex/actions/workflows/publish-pypi.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-42D68A?style=flat-square&labelColor=12151C" alt="CI"></a>
   <a href="https://pypi.org/project/evosymbex/"><img src="https://img.shields.io/badge/Python-3.10%2B-EAE6DC?style=flat-square&labelColor=12151C" alt="Python 3.10+"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/License-Apache--2.0-C9A24E?style=flat-square&labelColor=12151C" alt="Apache-2.0"></a>
