@@ -1,0 +1,832 @@
+{
+  "suite_name": "llm_holdout_suite.jsonl",
+  "tuning_profile": "FULL_EVOLUTION",
+  "schema": "EVOSYMBEX_COLAB_GPU_PROOF_V141",
+  "evosymbex_version": "1.4.1",
+  "track": "QWEN3_5_2B",
+  "loaded_model_id": "Qwen/Qwen3.5-2B",
+  "license": "Apache-2.0",
+  "fatal_error": "",
+  "hardware": {
+    "gpu": "NVIDIA L4",
+    "vram_gb": 22.03,
+    "peak_vram_gb": 2.68,
+    "bf16": true,
+    "ram_gb": 52.96
+  },
+  "seed": 42,
+  "runtime_sec": 837.88,
+  "primary_metrics": [
+    "holdout_pass_rate",
+    "code_pass_rate",
+    "json_pass_rate"
+  ],
+  "metric_weights": {
+    "holdout_pass_rate": 0.45,
+    "code_pass_rate": 0.25,
+    "json_pass_rate": 0.15,
+    "retention_general_score": 0.15
+  },
+  "tradeoff_tolerance": 0.05,
+  "invariant_floors": {
+    "invariant_survival_rate": 0.7,
+    "retention_general_score": 0.5714
+  },
+  "invariant_ceilings": {
+    "adapter_kb": 450000.0
+  },
+  "lr_bracket": {
+    "lr_floor": null,
+    "lr_ceiling": null
+  },
+  "volumetric_balance_final_vs_base": {
+    "shared_axes": [
+      "holdout_pass_rate",
+      "code_pass_rate",
+      "json_pass_rate",
+      "invariant_survival_rate",
+      "retention_general_score"
+    ],
+    "new_dimensions": [],
+    "baseline_profile": {
+      "dimension_count": 5,
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "invariant_survival_rate",
+        "retention_general_score"
+      ],
+      "normalized": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 0.7,
+        "retention_general_score": 0.5714
+      },
+      "arithmetic_mean": 0.6637,
+      "geometric_volume": 0.635351,
+      "harmonic_balance": 0.607976,
+      "gini_skew": 0.160145,
+      "effective_dimensionality": 0.973282,
+      "holistic_volume": 0.533603,
+      "weakest_axis": "code_pass_rate",
+      "strongest_axis": "json_pass_rate"
+    },
+    "observed_profile": {
+      "dimension_count": 5,
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "invariant_survival_rate",
+        "retention_general_score"
+      ],
+      "normalized": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714
+      },
+      "arithmetic_mean": 0.78722,
+      "geometric_volume": 0.765097,
+      "harmonic_balance": 0.743555,
+      "gini_skew": 0.127761,
+      "effective_dimensionality": 0.982594,
+      "holistic_volume": 0.667347,
+      "weakest_axis": "retention_general_score",
+      "strongest_axis": "json_pass_rate"
+    },
+    "baseline_volume": 0.635351,
+    "observed_volume": 0.765097,
+    "arithmetic_delta": 0.12352,
+    "volume_delta": 0.129746,
+    "harmonic_delta": 0.135579,
+    "baseline_gini": 0.160145,
+    "observed_gini": 0.127761,
+    "gini_delta": -0.032384,
+    "effective_dimensionality": 0.982594,
+    "holistic_delta": 0.133744,
+    "weakest_axis": "retention_general_score",
+    "strongest_axis": "json_pass_rate",
+    "split_detected": false,
+    "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+    "agls_432_seal": "c1667cf5bd178db58fbb90ef8c77acf65a0c3a43943333bdd702941cf2ead0e9"
+  },
+  "pareto_frontier": [
+    {
+      "candidate_id": "ev_a3c9de7fd6",
+      "title": "Adaptive R2 [explore]: focus=code_invariant, r=16, lr=0.000252",
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.5,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 17.12,
+        "adapter_kb": 21312.0
+      },
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "retention_general_score"
+      ],
+      "recorded_utc": "2026-12-25T21:07:45.959228+00:00",
+      "agls_432_seal": "8f5d9ae84d5854f6da0b9ace0702d8701e50ab38d1dec59d9a57032000b12a2f"
+    },
+    {
+      "candidate_id": "ev_8333a30c51",
+      "title": "Adaptive R3 [target]: focus=code_invariant, r=16, lr=0.0003024",
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 17.62,
+        "adapter_kb": 21312.0
+      },
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "retention_general_score"
+      ],
+      "recorded_utc": "2026-12-25T21:08:30.387047+00:00",
+      "agls_432_seal": "15619279f58cb5aae9f36fe964f19e4e10f61c70033d25338596210e2632f56a"
+    },
+    {
+      "candidate_id": "ev_62208df517",
+      "title": "Adaptive R5 [explore]: focus=code_invariant, r=16, lr=0.0004082",
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.3,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8571,
+        "avg_output_tokens": 15.5,
+        "adapter_kb": 21312.0
+      },
+      "axes": [
+        "holdout_pass_rate",
+        "code_pass_rate",
+        "json_pass_rate",
+        "retention_general_score"
+      ],
+      "recorded_utc": "2026-12-25T21:10:02.150617+00:00",
+      "agls_432_seal": "656f739f654ca7fef209b73d2deb1c0148b4a2eb17e57c9ed3e2f0f80790a850"
+    }
+  ],
+  "temporal_horizon": {
+    "steps_count": 3,
+    "dimension_count": 5,
+    "current_volume": 0.765097,
+    "current_gini": 0.127761,
+    "effective_dimensionality": 0.982594,
+    "past_to_now_volume_gain": 0.129746,
+    "past_to_now_gini_shift": -0.032384,
+    "horizon_velocity": 0.021792,
+    "horizon_curvature": -0.086162,
+    "projected_next_volume": 0.778565,
+    "projected_next_gini": 0.129449,
+    "sovereign_reciprocity": 0.743555,
+    "projection_blindspot_risk": 0.2,
+    "benchmark_is_complete_truth": false,
+    "weakest_axis": "retention_general_score",
+    "strongest_axis": "json_pass_rate",
+    "horizon_verdict": "FORWARD_COHERENT_HORIZON",
+    "agls_432_seal": "0aeef11ddb83495428f25ce8205d89f2518313a44ccbe87d2ce39540467b6f79"
+  },
+  "baseline_metrics": {
+    "holdout_pass_rate": 0.6471,
+    "code_pass_rate": 0.4,
+    "json_pass_rate": 1.0,
+    "invariant_survival_rate": 0.7,
+    "retention_general_score": 0.5714,
+    "avg_output_tokens": 35.21,
+    "adapter_kb": 0.0
+  },
+  "naive_summary": {
+    "gpu_runs": 10,
+    "final_metrics": {
+      "holdout_pass_rate": 0.0,
+      "code_pass_rate": 0.0,
+      "json_pass_rate": 0.0,
+      "invariant_survival_rate": 0.8,
+      "retention_general_score": 0.0,
+      "avg_output_tokens": 21.83,
+      "adapter_kb": 21312.0,
+      "train_loss": 0.29989
+    },
+    "pass_delta": -0.6471,
+    "forgetting_delta": -0.5714
+  },
+  "evosymbex_summary": {
+    "gpu_runs": 10,
+    "skipped_dead_ends": 0,
+    "final_metrics": {
+      "holdout_pass_rate": 0.7647,
+      "code_pass_rate": 0.6,
+      "json_pass_rate": 1.0,
+      "invariant_survival_rate": 1.0,
+      "retention_general_score": 0.5714,
+      "avg_output_tokens": 17.62,
+      "adapter_kb": 21312.0,
+      "train_loss": 0.12623
+    },
+    "pass_delta": 0.1176,
+    "forgetting_delta": 0.0
+  },
+  "naive_history": [
+    {
+      "round": 1,
+      "title": "Balanced SFT",
+      "accepted": true,
+      "elapsed_s": 122.9,
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 18.08,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.54067
+      }
+    },
+    {
+      "round": 2,
+      "title": "Trap 1: High-LR code-only overfit",
+      "accepted": true,
+      "elapsed_s": 32.49,
+      "metrics": {
+        "holdout_pass_rate": 0.0,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.0,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.0,
+        "avg_output_tokens": 15.46,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.28568
+      }
+    },
+    {
+      "round": 3,
+      "title": "Mid-LR pass",
+      "accepted": true,
+      "elapsed_s": 29.66,
+      "metrics": {
+        "holdout_pass_rate": 0.4118,
+        "code_pass_rate": 0.1,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 12.12,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.38439
+      }
+    },
+    {
+      "round": 4,
+      "title": "Trap 2: Duplicate of R2",
+      "accepted": true,
+      "elapsed_s": 36.91,
+      "metrics": {
+        "holdout_pass_rate": 0.0,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.0,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.0,
+        "avg_output_tokens": 24.33,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.31239
+      }
+    },
+    {
+      "round": 5,
+      "title": "Small LR pass",
+      "accepted": false,
+      "elapsed_s": 27.99,
+      "metrics": {
+        "holdout_pass_rate": 0.2941,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.7143,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.1429,
+        "avg_output_tokens": 15.83,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.63475
+      }
+    },
+    {
+      "round": 6,
+      "title": "Blind pass 6",
+      "accepted": false,
+      "elapsed_s": 24.22,
+      "metrics": {
+        "holdout_pass_rate": 0.2353,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.5714,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.0,
+        "avg_output_tokens": 18.33,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.83733
+      }
+    },
+    {
+      "round": 7,
+      "title": "Blind pass 7",
+      "accepted": false,
+      "elapsed_s": 31.75,
+      "metrics": {
+        "holdout_pass_rate": 0.2353,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.5714,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.2857,
+        "avg_output_tokens": 12.46,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.45056
+      }
+    },
+    {
+      "round": 8,
+      "title": "Trap 3: Code-only drift",
+      "accepted": true,
+      "elapsed_s": 31.46,
+      "metrics": {
+        "holdout_pass_rate": 0.0,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.0,
+        "invariant_survival_rate": 0.8,
+        "retention_general_score": 0.0,
+        "avg_output_tokens": 21.83,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.29989
+      }
+    },
+    {
+      "round": 9,
+      "title": "Blind pass 9",
+      "accepted": false,
+      "elapsed_s": 27.63,
+      "metrics": {
+        "holdout_pass_rate": 0.2353,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.5714,
+        "invariant_survival_rate": 0.7,
+        "retention_general_score": 0.0,
+        "avg_output_tokens": 13.92,
+        "adapter_kb": 21312.0,
+        "train_loss": 1.20854
+      }
+    },
+    {
+      "round": 10,
+      "title": "Blind pass 10",
+      "accepted": false,
+      "elapsed_s": 27.28,
+      "metrics": {
+        "holdout_pass_rate": 0.0,
+        "code_pass_rate": 0.0,
+        "json_pass_rate": 0.0,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.0,
+        "avg_output_tokens": 21.25,
+        "adapter_kb": 21312.0,
+        "train_loss": 1.49497
+      }
+    }
+  ],
+  "evosymbex_history": [
+    {
+      "round": 1,
+      "phase": "target",
+      "title": "Adaptive R1 [target]: focus=code_invariant, r=16, lr=0.00042",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_TIE_SECONDARY_REGRESSED:['adapter_kb']",
+      "composite_delta": 0.0,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.68233,
+        "volume_delta": 0.046979,
+        "observed_gini": 0.18003,
+        "effective_dimensionality": 0.965283,
+        "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 1,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.00042,
+        "r": 16,
+        "steps": 42,
+        "mix": "adaptive:code_invariant:rp30",
+        "focus_category": "code_invariant",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 41.75,
+      "metrics": {
+        "holdout_pass_rate": 0.6471,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 15.88,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.32934
+      }
+    },
+    {
+      "round": 2,
+      "phase": "explore",
+      "title": "Adaptive R2 [explore]: focus=code_invariant, r=16, lr=0.000252",
+      "decision": "ACCEPT_RETAIN",
+      "decision_reason": "PRIMARY_IMPROVED_WITH_BUDGETED_TRADEOFF:['adapter_kb']",
+      "composite_delta": 0.072895,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.743305,
+        "volume_delta": 0.107954,
+        "observed_gini": 0.12503,
+        "effective_dimensionality": 0.983642,
+        "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 1,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.000252,
+        "r": 16,
+        "steps": 32,
+        "mix": "adaptive:code_invariant:rp40",
+        "focus_category": "code_invariant",
+        "replay_ratio": 0.4,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 36.83,
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.5,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 17.12,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.44129
+      }
+    },
+    {
+      "round": 3,
+      "phase": "target",
+      "title": "Adaptive R3 [target]: focus=code_invariant, r=16, lr=0.0003024",
+      "decision": "ACCEPT_RETAIN",
+      "decision_reason": "PRIMARY_IMPROVED_WITH_BUDGETED_TRADEOFF:['retention_general_score', 'avg_output_tokens']",
+      "composite_delta": 0.030025,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.765097,
+        "volume_delta": 0.021792,
+        "observed_gini": 0.127761,
+        "effective_dimensionality": 0.982594,
+        "holistic_verdict": "OMNI_VOLUMETRIC_EXPANSION",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0003024,
+        "r": 16,
+        "steps": 38,
+        "mix": "adaptive:code_invariant:rp30",
+        "focus_category": "code_invariant",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 40.47,
+      "metrics": {
+        "holdout_pass_rate": 0.7647,
+        "code_pass_rate": 0.6,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 17.62,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.12623
+      }
+    },
+    {
+      "round": 4,
+      "phase": "target",
+      "title": "Adaptive R4 [target]: focus=general_retention, r=16, lr=0.000257",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate']",
+      "composite_delta": -0.030025,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.759135,
+        "volume_delta": -0.005962,
+        "observed_gini": 0.132044,
+        "effective_dimensionality": 0.98082,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 2,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.000257,
+        "r": 16,
+        "steps": 44,
+        "mix": "adaptive:general_retention:rp30",
+        "focus_category": "general_retention",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 43.8,
+      "metrics": {
+        "holdout_pass_rate": 0.7059,
+        "code_pass_rate": 0.5,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 15.33,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.08106
+      }
+    },
+    {
+      "round": 5,
+      "phase": "explore",
+      "title": "Adaptive R5 [explore]: focus=code_invariant, r=16, lr=0.0004082",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate']",
+      "composite_delta": -0.11157,
+      "creative_expansion": false,
+      "orthogonal_bridge": [],
+      "volumetric_balance": {
+        "observed_volume": 0.685387,
+        "volume_delta": -0.07971,
+        "observed_gini": 0.193501,
+        "effective_dimensionality": 0.954105,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 3,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0004082,
+        "r": 16,
+        "steps": 46,
+        "mix": "adaptive:code_invariant:rp30",
+        "focus_category": "code_invariant",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.01,
+        "max_grad_norm": 1.0
+      },
+      "elapsed_s": 44.06,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.3,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.8571,
+        "avg_output_tokens": 15.5,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.08823
+      }
+    },
+    {
+      "round": 6,
+      "phase": "expand_dimension",
+      "title": "Adaptive R6 [expand_dimension]: focus=cross_dimensional_synthesis, r=16, lr=0.0001869",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate', 'json_pass_rate']",
+      "composite_delta": -0.15086,
+      "creative_expansion": true,
+      "orthogonal_bridge": [
+        "json_pass_rate",
+        "code_pass_rate"
+      ],
+      "volumetric_balance": {
+        "observed_volume": 0.6491,
+        "volume_delta": -0.115997,
+        "observed_gini": 0.173934,
+        "effective_dimensionality": 0.969026,
+        "holistic_verdict": "STEADY_EQUILIBRIUM",
+        "split_detected": false
+      },
+      "pareto_frontier_size": 3,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0001869,
+        "r": 16,
+        "steps": 42,
+        "mix": "adaptive:cross_dimensional_synthesis:rp35",
+        "focus_category": "cross_dimensional_synthesis",
+        "replay_ratio": 0.35,
+        "weight_decay": 0.015,
+        "max_grad_norm": 0.85
+      },
+      "elapsed_s": 43.71,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.4,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 16.29,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.07345
+      }
+    },
+    {
+      "round": 7,
+      "phase": "expand_dimension",
+      "title": "Adaptive R7 [expand_dimension]: focus=cross_dimensional_synthesis, r=16, lr=0.000401",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate']",
+      "composite_delta": -0.154425,
+      "creative_expansion": true,
+      "orthogonal_bridge": [
+        "invariant_survival_rate",
+        "code_pass_rate"
+      ],
+      "volumetric_balance": {
+        "observed_volume": 0.632,
+        "volume_delta": -0.133097,
+        "observed_gini": 0.211423,
+        "effective_dimensionality": 0.949536,
+        "holistic_verdict": "MIRROR_CHASM_SPLIT",
+        "split_detected": true
+      },
+      "pareto_frontier_size": 3,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.000401,
+        "r": 16,
+        "steps": 42,
+        "mix": "adaptive:cross_dimensional_synthesis:rp35",
+        "focus_category": "cross_dimensional_synthesis",
+        "replay_ratio": 0.35,
+        "weight_decay": 0.015,
+        "max_grad_norm": 0.85
+      },
+      "elapsed_s": 42.56,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.3,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 16.58,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.13073
+      }
+    },
+    {
+      "round": 8,
+      "phase": "expand_dimension",
+      "title": "Adaptive R8 [expand_dimension]: focus=cross_dimensional_synthesis, r=16, lr=0.0002392",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate']",
+      "composite_delta": -0.154425,
+      "creative_expansion": true,
+      "orthogonal_bridge": [
+        "json_pass_rate",
+        "code_pass_rate"
+      ],
+      "volumetric_balance": {
+        "observed_volume": 0.632,
+        "volume_delta": -0.133097,
+        "observed_gini": 0.211423,
+        "effective_dimensionality": 0.949536,
+        "holistic_verdict": "MIRROR_CHASM_SPLIT",
+        "split_detected": true
+      },
+      "pareto_frontier_size": 3,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0002392,
+        "r": 16,
+        "steps": 48,
+        "mix": "adaptive:cross_dimensional_synthesis:rp30",
+        "focus_category": "cross_dimensional_synthesis",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.015,
+        "max_grad_norm": 0.85
+      },
+      "elapsed_s": 49.01,
+      "metrics": {
+        "holdout_pass_rate": 0.5882,
+        "code_pass_rate": 0.3,
+        "json_pass_rate": 1.0,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 15.5,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.08969
+      }
+    },
+    {
+      "round": 9,
+      "phase": "expand_dimension",
+      "title": "Adaptive R9 [expand_dimension]: focus=cross_dimensional_synthesis, r=16, lr=0.0005133",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate', 'json_pass_rate']",
+      "composite_delta": -0.280225,
+      "creative_expansion": true,
+      "orthogonal_bridge": [
+        "json_pass_rate",
+        "code_pass_rate"
+      ],
+      "volumetric_balance": {
+        "observed_volume": 0.51945,
+        "volume_delta": -0.245647,
+        "observed_gini": 0.231601,
+        "effective_dimensionality": 0.936964,
+        "holistic_verdict": "MIRROR_CHASM_SPLIT",
+        "split_detected": true
+      },
+      "pareto_frontier_size": 3,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0005133,
+        "r": 16,
+        "steps": 48,
+        "mix": "adaptive:cross_dimensional_synthesis:rp30",
+        "focus_category": "cross_dimensional_synthesis",
+        "replay_ratio": 0.3,
+        "weight_decay": 0.015,
+        "max_grad_norm": 0.85
+      },
+      "elapsed_s": 47.93,
+      "metrics": {
+        "holdout_pass_rate": 0.4118,
+        "code_pass_rate": 0.2,
+        "json_pass_rate": 0.7143,
+        "invariant_survival_rate": 0.9,
+        "retention_general_score": 0.7143,
+        "avg_output_tokens": 16.08,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.12894
+      }
+    },
+    {
+      "round": 10,
+      "phase": "expand_dimension",
+      "title": "Adaptive R10 [expand_dimension]: focus=cross_dimensional_synthesis, r=16, lr=0.0001866",
+      "decision": "REJECT_ROLLBACK",
+      "decision_reason": "PRIMARY_REGRESSED:['holdout_pass_rate', 'code_pass_rate', 'json_pass_rate']",
+      "composite_delta": -0.25378,
+      "creative_expansion": true,
+      "orthogonal_bridge": [
+        "invariant_survival_rate",
+        "code_pass_rate"
+      ],
+      "volumetric_balance": {
+        "observed_volume": 0.540419,
+        "volume_delta": -0.224678,
+        "observed_gini": 0.256397,
+        "effective_dimensionality": 0.929063,
+        "holistic_verdict": "MIRROR_CHASM_SPLIT",
+        "split_detected": true
+      },
+      "pareto_frontier_size": 3,
+      "verifier_error": "",
+      "recipe": {
+        "lr": 0.0001866,
+        "r": 16,
+        "steps": 44,
+        "mix": "adaptive:cross_dimensional_synthesis:rp35",
+        "focus_category": "cross_dimensional_synthesis",
+        "replay_ratio": 0.35,
+        "weight_decay": 0.015,
+        "max_grad_norm": 0.85
+      },
+      "elapsed_s": 46.33,
+      "metrics": {
+        "holdout_pass_rate": 0.4706,
+        "code_pass_rate": 0.2,
+        "json_pass_rate": 0.8571,
+        "invariant_survival_rate": 1.0,
+        "retention_general_score": 0.5714,
+        "avg_output_tokens": 16.33,
+        "adapter_kb": 21312.0,
+        "train_loss": 0.06848
+      }
+    }
+  ],
+  "agls_432_seal": "b6206132ceb7fdfee78e1b720a58b973aa5325000e89f232ffa6ab164f7d21c8"
+}

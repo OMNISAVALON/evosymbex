@@ -1,8 +1,8 @@
 {
-  "title": "Evosymbex: Zero-Dependency Verifiable Symbiotic Evolution Loop for AI Models & Codebases (v1.4.1)",
+  "title": "Evosymbex: Zero-Dependency Verifiable Symbiotic Evolution Loop for AI Models & Codebases (v2.3.0)",
   "upload_type": "software",
-  "publication_date": "2026-12-25",
-  "version": "1.4.1",
+  "publication_date": "2026-12-28",
+  "version": "2.3.0",
   "license": "apache-2.0",
   "creators": [
     {
@@ -30,12 +30,12 @@
   "related_identifiers": [
     {
       "identifier": "https://github.com/OMNISAVALON/evosymbex/releases/tag/v1.4.1",
-      "relation": "isSupplementTo",
+      "relation": "isNewVersionOf",
       "resource_type": "software"
     },
     {
       "identifier": "https://pypi.org/project/evosymbex/1.4.1/",
-      "relation": "isIdenticalTo",
+      "relation": "isNewVersionOf",
       "resource_type": "software"
     },
     {
